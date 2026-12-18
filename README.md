@@ -1,6 +1,6 @@
 # Claude Code Tools
 
-Five free browser tools for setting up Claude Code. Each one is a single HTML file with no dependencies, no
+Six free browser tools for setting up Claude Code. Each one is a single HTML file with no dependencies, no
 build step and no tracking. Nothing you type leaves the page.
 
 | Tool | What it makes | Use it online |
@@ -8,6 +8,7 @@ build step and no tracking. Nothing you type leaves the page.
 | SKILL.md Generator | A skill file with valid YAML frontmatter, the right folder path, and a check for mistakes that fail quietly | [Open](https://machinebout.github.io/skill-md-generator/) |
 | Subagent Generator | A custom subagent file (`.claude/agents/<name>.md`) with frontmatter and a starting system prompt | [Open](https://machinebout.github.io/claude-code-subagent-generator/) |
 | Hooks Generator | A `hooks` block for `settings.json` with its scripts, from a list of recipes | [Open](https://machinebout.github.io/claude-code-hooks/) |
+| .mcp.json Checker and Builder | Checks a project `.mcp.json` for the mistakes that stop an MCP server from loading, and builds a valid entry with its `claude mcp add` command | [Open](https://machinebout.github.io/claude-code-mcp-json/) |
 | Permissions Builder | The `allow`, `ask` and `deny` rules of `settings.json`, and a check for rules that silently do nothing | [Open](https://machinebout.github.io/claude-code-permissions/) |
 | CLAUDE.md Generator | A clean `CLAUDE.md` or `AGENTS.md` for your stack | [Open](https://machinebout.github.io/claude-md-generator/) |
 
@@ -23,6 +24,7 @@ the buttons that link from one tool to another expect the online site.
 ```
 skill-md-generator/index.html
 claude-code-subagent-generator/index.html
+claude-code-mcp-json/index.html
 claude-code-hooks/index.html
 claude-code-permissions/index.html
 claude-md-generator/index.html
@@ -48,6 +50,16 @@ claude-md-generator/index.html
 - tools that are removed from every subagent even when listed
 - a tool listed under both `tools` and `disallowedTools`
 
+**.mcp.json Checker and Builder**
+
+- a `url` without a `type`, which Claude Code reads as a local (stdio) server
+- reserved server names (`workspace`, `claude-in-chrome`, `computer-use`, `Claude Preview`, `Claude Browser`)
+- credential variables such as `${ANTHROPIC_API_KEY}` in a remote server's url or headers, which are read as empty
+- `$VAR` written without braces, and `${CLAUDE_PROJECT_DIR}` without the `:-.` default
+- a secret typed straight into a file that is shared through git
+- a `timeout` below 1000 ms, `oauth.scopes` written as a list, the deprecated `sse` transport
+- values that start or end with whitespace or hide an invisible character
+
 **Permissions Builder**
 
 - rules that look right but silently do nothing
@@ -57,6 +69,8 @@ claude-md-generator/index.html
 - SKILL.md Generator and Subagent Generator: the generated frontmatter was parsed back with a YAML parser on 400
   random inputs each, including colons, quotes, brackets, backslashes and hash signs, and compared with what was
   typed. Every checker rule has cases for both sides of its limit.
+- .mcp.json Checker and Builder: the generated JSON was parsed back, and the generated shell command split back the way
+  a POSIX shell splits it, on 300 random inputs; the checker has 67 cases with exact expected results.
 - The facts come from the Claude Code documentation at code.claude.com/docs, read on 18 December 2026.
 - Not done: the generated files were not run inside a Claude Code session. If Claude Code changes a format,
   trust the documentation over these tools, and please open an issue.
