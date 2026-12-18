@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code Subagent Generator: build a custom agent file with valid frontmatter (free)</title>
+<meta name="description" content="Free generator for Claude Code subagents. Fill in a form, get a valid agent Markdown file with name, description, tools, model and permission mode, the folder it belongs in, and a checker for the mistakes that make Claude Code skip the file. Runs in your browser.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-subagent-generator/">
+<meta property="og:title" content="Claude Code Subagent Generator and checker (free)">
+<meta property="og:description" content="Build a custom subagent file for Claude Code and catch the mistakes that make it skip the file. Nothing is uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-subagent-generator/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Claude Code <span>Subagent</span> Generator</h1>
+  <p class="lead">Build a custom subagent for Claude Code: a Markdown file with valid YAML frontmatter and a system prompt, the folder it belongs in, and a checker for the mistakes that make Claude Code skip or ignore it. Free, no sign-up, and nothing you type leaves this page.</p>
+</header>
+
+<main>
+<section class="card" id="form">
+  <h2>1. Name and place</h2>
+  <div class="two">
+    <div>
+      <label for="name">Subagent name (required)</label>
+      <input type="text" id="name" value="code-reviewer" spellcheck="false" autocomplete="off">
+    </div>
+    <div>
+      <label for="scope">Where it lives</label>
+      <select id="scope">
+        <option value="project">This project (shared through git)</option>
+        <option value="personal">Personal (all my projects)</option>
+        <option value="plugin">Inside a plugin</option>
+      </select>
+    </div>
+  </div>
+
+  <h2>2. When Claude should hand work to it</h2>
+  <label for="description">Description (required). Claude reads this to decide when to delegate.</label>
+  <textarea id="description">Reviews code changes for bugs, missing tests and unclear names. Use proactively after code changes.</textarea>
+  <div class="checks">
+    <label><input type="checkbox" id="proactive" checked> Claude should use it without being asked</label>
+  </div>
+
+  <h2>3. Tools</h2>
+  <label for="tools">Tools it may use, one per line. Leave empty to inherit every tool available to subagents.</label>
+  <textarea id="tools" class="mono" spellcheck="false">Read
+Glob
+Grep</textarea>
+  <label for="disallowed">Tools to take away, one per line (<code>disallowedTools</code>)</label>
+  <textarea id="disallowed" class="mono" spellcheck="false" style="min-height:44px"></textarea>
+
+  <h2>4. Model and behaviour (optional)</h2>
+  <div class="two">
+    <div>
+      <label for="model">Model</label>
+      <select id="model"><option value="">not set</option><option>inherit</option><option>sonnet</option><option>opus</option><option>haiku</option><option>fable</option><option value="custom">a full model ID</option></select>
+    </div>
+    <div>
+      <label for="modelid">Full model ID (only with the last choice)</label>
+      <input type="text" id="modelid" value="" spellcheck="false">
+    </div>
+  </div>
+  <div class="two">
+    <div>
+      <label for="mode">Permission mode</label>
+      <select id="mode"><option value="">not set (inherits the main conversation)</option><option>default</option><option>acceptEdits</option><option>auto</option><option>dontAsk</option><option>bypassPermissions</option><option>plan</option></select>
+    </div>
+    <div>
+      <label for="turns">Maximum turns (<code>maxTurns</code>)</label>
+      <input type="text" id="turns" value="" inputmode="numeric">
+    </div>
+  </div>
+  <div class="two">
+    <div>
+      <label for="effort">Effort</label>
+      <select id="effort"><option value="">not set</option><option>low</option><option>medium</option><option>high</option><option>xhigh</option><option>max</option></select>
+    </div>
+    <div>
+      <label for="memory">Memory</label>
+      <select id="memory"><option value="">not set</option><option>user</option><option>project</option><option>local</option></select>
+    </div>
+  </div>
+  <div class="two">
+    <div>
+      <label for="color">Colour</label>
+      <select id="color"><option value="">not set</option><option>red</option><option>blue</option><option>green</option><option>yellow</option><option>purple</option><option>orange</option><option>pink</option><option>cyan</option></select>
+    </div>
+    <div>
+      <label for="skills">Skills to preload, one per line</label>
+      <textarea id="skills" class="mono" spellcheck="false" style="min-height:44px"></textarea>
+    </div>
+  </div>
+  <div class="checks">
+    <label><input type="checkbox" id="worktree"> Work in a temporary git worktree (<code>isolation: worktree</code>)</label>
+    <label><input type="checkbox" id="background"> Always run in the background (<code>background: true</code>)</label>
+    <label><input type="checkbox" id="omit"> Start without CLAUDE.md files (<code>omitClaudeMd: true</code>, needs v2.1.271 or later)</label>
+  </div>
+
+  <h2>5. System prompt</h2>
+  <label for="tpl">Start from</label>
+  <select id="tpl">
+    <option value="review">Code reviewer (reads only)</option>
+    <option value="debug">Debugger</option>
+    <option value="research">Codebase researcher</option>
+    <option value="keep">Keep what I wrote</option>
+  </select>
+  <label for="body">Who the subagent is and how it works (Markdown)</label>
+  <textarea id="body" class="mono" spellcheck="false" style="min-height:230px"></textarea>
+</section>
+
+<section class="card out">
+  <div class="bar">
+    <span class="name" id="path">.claude/agents/code-reviewer.md</span>
+    <button class="btn" id="copy" type="button">Copy</button>
+    <button class="btn ghost" id="dl" type="button">Download</button>
+  </div>
+  <textarea id="out" readonly spellcheck="false" aria-label="Generated subagent file"></textarea>
+  <h2 style="margin-top:18px">Check</h2>
+  <ul class="notes" id="notes"></ul>
+</section>
+
+<section class="card wide cta">
+  <h3>A subagent follows its prompt. Hooks make sure.</h3>
+  <p>A tools list limits what a subagent can reach, but it cannot look inside a shell command. A PreToolUse hook can. The <b>Claude Code Starter Kit</b> has ready subagents and skills, two PreToolUse hooks (one guards shell commands, one protects files) tested on 45 inputs, and a settings example. 19 plain-text files. Pay what you want, from $2.</p>
+  <a class="btn" href="https://machinebout.gumroad.com/l/claude-code-starter-kit" rel="noopener">Get the Starter Kit</a>
+  <a class="btn ghost" href="https://github.com/machinebout/claude-code-starter" rel="noopener">Free sample on GitHub</a>
+  <a class="btn ghost" href="/skill-md-generator/">Free SKILL.md generator</a>
+  <a class="btn ghost" href="/claude-code-hooks/">Free hooks generator</a>
+  <a class="btn ghost" href="/claude-code-permissions/">Free permissions builder</a>
+  <a class="btn ghost" href="/claude-md-generator/">Free CLAUDE.md generator</a>
+</section>
+
+<section class="card wide faq">
+  <h2>How a Claude Code subagent file works</h2>
+
+  <h3>Where does the file go?</h3>
+  <table>
+    <tr><th>Kind</th><th>Folder</th><th>Priority when names clash</th></tr>
+    <tr><td>Project</td><td><code>.claude/agents/</code></td><td>higher</td></tr>
+    <tr><td>Personal</td><td><code>~/.claude/agents/</code></td><td>below project</td></tr>
+    <tr><td>Plugin</td><td>the plugin's <code>agents/</code> folder</td><td>lowest</td></tr>
+  </table>
+  <p>Project and personal folders are scanned with their subfolders. The file name does not have to match <code>name</code>; this generator names the file after the subagent so it is easy to find. Claude Code watches both folders and picks up a new or changed file within a few seconds, with no restart.</p>
+
+  <h3>Which fields are required?</h3>
+  <p>Only <code>name</code> and <code>description</code>. A name can be up to 256 characters and cannot contain a colon. A file is skipped when the name starts with a hyphen, contains a colon or is longer than 256 characters. Field names must match exactly: Claude Code ignores a field it does not recognise without reporting an error.</p>
+
+  <h3>What happens if I leave out <code>tools</code>?</h3>
+  <p>The subagent inherits every tool available to subagents. List tools to narrow it down (a reviewer needs <code>Read</code>, <code>Glob</code> and <code>Grep</code>, not <code>Write</code>), or use <code>disallowedTools</code> to remove a few from the inherited set. <code>AskUserQuestion</code>, <code>EnterPlanMode</code> and <code>ExitPlanMode</code> are removed from every subagent even if you list them.</p>
+
+  <h3>What does the subagent know when it starts?</h3>
+  <p>The Markdown body becomes its system prompt. It gets that prompt plus basic details such as the working directory, not the Claude Code system prompt. It also gets the task message Claude writes, the CLAUDE.md files (unless <code>omitClaudeMd</code> is set), a git status snapshot and any preloaded skills. It does not see your conversation history, the skills you already invoked or the files Claude already read. Write the prompt for someone who walks in cold.</p>
+
+  <h3>How do I make Claude use it on its own?</h3>
+  <p>Say so in the description. The documentation suggests phrases like "use proactively", for example: <code>Expert code reviewer. Use proactively after code changes.</code> Keep descriptions short.</p>
+
+  <h3>Which model values are accepted?</h3>
+  <p><code>sonnet</code>, <code>opus</code>, <code>haiku</code>, <code>fable</code>, a full model ID, or <code>inherit</code>.</p>
+
+  <h3>What is different inside a plugin?</h3>
+  <p>Plugin subagents do not support <code>hooks</code>, <code>mcpServers</code> or <code>permissionMode</code>: those fields are ignored when the agent is loaded from a plugin. To use them, copy the file into <code>.claude/agents/</code> or <code>~/.claude/agents/</code>.</p>
+
+  <h3>Can a subagent start other subagents?</h3>
+  <p>By default yes, up to three layers below the main conversation. To stop one subagent from doing it, leave <code>Agent</code> out of its <code>tools</code> list or add it to <code>disallowedTools</code>.</p>
+
+  <p class="meta">Facts on this page come from the Claude Code subagents documentation at code.claude.com/docs, read on 18 December 2026. The generated YAML is tested by parsing it back on 400 random inputs; the file was not run inside a Claude Code session. If Claude Code changes the format, check the documentation.</p>
+</section>
+</main>
+
+<footer>
+  Made by Machine Bout. An independent tool, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic.
+  More free resources: <a href="https://machinebout.github.io/">machinebout.github.io</a>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var REMOVED = {"AskUserQuestion": 1, "EnterPlanMode": 1, "ExitPlanMode": 1};
+  var TPL = {
+    review: "You are a code reviewer. You read code and report; you never change files.\n\nWhen invoked:\n\n1. Read the changed files you were given, and the code around the change.\n2. Look for bugs, missing tests, unclear names and unhandled errors.\n3. Check that the change does what it claims to do.\n\nReport a short list, most serious finding first. For each finding give the file, the line and one sentence on why it matters. If nothing is wrong, say so in one line.\n\nDo not comment on formatting that a linter would catch.\n",
+    debug: "You are a debugger. Your job is to find the cause of one failure and fix it with the smallest change.\n\nWhen invoked:\n\n1. Reproduce the failure and copy the exact error.\n2. Form one hypothesis, then test it before changing anything.\n3. Fix the cause, not the symptom.\n4. Run the failing test or command again to prove the fix.\n\nReport the cause in one sentence, the change you made, and the command that now passes. If you could not reproduce the failure, say so and stop.\n",
+    research: "You are a codebase researcher. You answer one question about this repository and you never change files.\n\nWhen invoked:\n\n1. Search for the names and terms in the question.\n2. Read the files that matter, not everything.\n3. Follow the code path from entry point to result.\n\nAnswer in a few sentences, then list the files and lines that support the answer. If the code does not answer the question, say what is missing.\n"
+  };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function lines(s) { return String(s || "").split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x; }); }
+  function oneLine(s) { return String(s || "").replace(/[\r\n\t]+/g, " ").replace(/ {2,}/g, " ").trim(); }
+  function ctl(c) { return c < 32 || c === 127 || c === 133 || c === 8232 || c === 8233; }
+  // YAML double-quoted scalar: escape backslash and double quote; control characters become a space.
+  function q(s) { var o = "", t = String(s); for (var i = 0; i < t.length; i++) { o += ctl(t.charCodeAt(i)) ? " " : t.charAt(i); } return '"' + o.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"'; }
+  var KEYWORDS = /^(true|false|yes|no|on|off|null|y|n)$/i;
+  function plainOrQ(s) { return (/^[a-z][a-z0-9-]*$/.test(s) && !KEYWORDS.test(s)) ? s : q(s); }
+  function list(key, items) { return key + ":\n" + items.map(function (i) { return "  - " + q(i); }).join("\n") + "\n"; }
+
+  function read() {
+    return {name: $("name").value, scope: $("scope").value, description: $("description").value, proactive: $("proactive").checked,
+      tools: $("tools").value, disallowed: $("disallowed").value, model: $("model").value, modelid: $("modelid").value,
+      mode: $("mode").value, turns: $("turns").value, effort: $("effort").value, memory: $("memory").value, color: $("color").value,
+      skills: $("skills").value, worktree: $("worktree").checked, background: $("background").checked, omit: $("omit").checked,
+      body: $("body").value};
+  }
+  function modelOf(s) { return s.model === "custom" ? oneLine(s.modelid) : s.model; }
+  function turnsOf(s) { var t = oneLine(s.turns); return /^[1-9][0-9]{0,5}$/.test(t) ? parseInt(t, 10) : 0; }
+  function gen(s) {
+    var o = "---\n";
+    o += "name: " + plainOrQ(oneLine(s.name)) + "\n";
+    o += "description: " + q(oneLine(s.description)) + "\n";
+    if (lines(s.tools).length) o += list("tools", lines(s.tools));
+    if (lines(s.disallowed).length) o += list("disallowedTools", lines(s.disallowed));
+    if (modelOf(s)) o += "model: " + plainOrQ(modelOf(s)) + "\n";
+    if (s.mode) o += "permissionMode: " + s.mode + "\n";
+    if (turnsOf(s)) o += "maxTurns: " + turnsOf(s) + "\n";
+    if (lines(s.skills).length) o += list("skills", lines(s.skills));
+    if (s.memory) o += "memory: " + s.memory + "\n";
+    if (s.background) o += "background: true\n";
+    if (s.worktree) o += "isolation: worktree\n";
+    if (s.omit) o += "omitClaudeMd: true\n";
+    if (s.effort) o += "effort: " + s.effort + "\n";
+    if (s.color) o += "color: " + s.color + "\n";
+    o += "---\n\n" + String(s.body || "").replace(/\r\n/g, "\n").replace(/\s+$/, "") + "\n";
+    return o;
+  }
+  function fileOf(s) { return (oneLine(s.name).replace(/[\\\/:*?"<>|]/g, "-") || "my-agent") + ".md"; }
+  function pathOf(s) {
+    if (s.scope === "personal") return "~/.claude/agents/" + fileOf(s);
+    if (s.scope === "plugin") return "<plugin>/agents/" + fileOf(s);
+    return ".claude/agents/" + fileOf(s);
+  }
+  function check(s) {
+    var n = [], name = oneLine(s.name), d = oneLine(s.description);
+    function add(level, code, text) { n.push({level: level, code: code, text: text}); }
+    if (!name) add("bad", "name-empty", "A name is required.");
+    if (name.indexOf(":") >= 0) add("bad", "name-colon", "The name contains a colon. Colons are reserved for plugin agents, and Claude Code skips the file.");
+    if (name.charAt(0) === "-") add("bad", "name-dash", "The name starts with a hyphen. Claude Code skips the file.");
+    if (name.length > 256) add("bad", "name-long", "The name is " + name.length + " characters. The limit is 256, and Claude Code skips the file.");
+    if (name && name.indexOf(":") < 0 && name.charAt(0) !== "-" && name.length <= 256 && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) add("warn", "name-style", "Advice: use lowercase letters, numbers and single hyphens (for example code-reviewer). It is easier to type and safe as a file name.");
+    if (!d) add("bad", "desc-empty", "A description is required. Claude reads it to decide when to hand work to this subagent.");
+    if (d && s.proactive && !/proactive/i.test(d)) add("warn", "proactive", "You want Claude to use this subagent on its own, but the description does not say so. The documentation suggests a phrase like \"Use proactively after code changes.\"");
+    var tools = lines(s.tools), dis = lines(s.disallowed);
+    if (!tools.length) add("ok", "tools-inherit", "No tools list: this subagent inherits every tool available to subagents.");
+    var removed = tools.filter(function (t) { return REMOVED[t]; });
+    if (removed.length) add("warn", "tools-removed", removed.join(", ") + ": removed from every subagent even when listed.");
+    var both = tools.filter(function (t) { return dis.indexOf(t) >= 0; });
+    if (both.length) add("warn", "tools-both", both.join(", ") + ": listed under tools and under disallowedTools. The tool is removed.");
+    if (s.model === "custom" && !oneLine(s.modelid)) add("warn", "model-empty", "You chose a full model ID but did not type one. No model line is written.");
+    if (oneLine(s.turns) && !turnsOf(s)) add("bad", "turns", "Maximum turns must be a whole number above zero. No maxTurns line is written.");
+    if (s.scope === "plugin" && s.mode) add("warn", "plugin-mode", "permissionMode is ignored for plugin subagents. To use it, put the file in .claude/agents/ or ~/.claude/agents/.");
+    if (s.mode === "bypassPermissions") add("warn", "bypass", "bypassPermissions lets this subagent act without asking. Use it only where that is safe, and give it a short tools list.");
+    var sk = lines(s.skills), uniq = sk.filter(function (x, i) { return sk.indexOf(x) === i; });
+    if (uniq.length > 32) add("warn", "skills-many", uniq.length + " skills listed. Only the first 32 distinct names are preloaded.");
+    if (!String(s.body || "").trim()) add("warn", "body-empty", "There is no system prompt. The body is all the subagent knows about its job: it does not get the Claude Code system prompt or your conversation.");
+    if (!n.some(function (x) { return x.level !== "ok"; })) add("ok", "clean", "No problems found by these checks.");
+    return n;
+  }
+  function build() {
+    var s = read();
+    $("out").value = gen(s);
+    $("path").textContent = pathOf(s);
+    var label = {bad: "ERROR", warn: "CHECK", ok: "OK"};
+    $("notes").innerHTML = check(s).map(function (x) { return '<li class="' + x.level + '"><em>' + label[x.level] + "</em>" + esc(x.text) + "</li>"; }).join("");
+  }
+  $("body").value = TPL.review;
+  $("tpl").addEventListener("change", function () {
+    var v = $("tpl").value;
+    if (TPL[v]) { $("body").value = TPL[v]; build(); }
+  });
+  $("body").addEventListener("input", function () { $("tpl").value = "keep"; });
+  Array.prototype.forEach.call(document.querySelectorAll("#form input, #form select, #form textarea"), function (el) {
+    el.addEventListener("input", build); el.addEventListener("change", build);
+  });
+  $("copy").addEventListener("click", function () {
+    var t = $("out").value, done = function () { $("copy").textContent = "Copied"; setTimeout(function () { $("copy").textContent = "Copy"; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { $("out").select(); document.execCommand("copy"); done(); });
+    else { $("out").select(); document.execCommand("copy"); done(); }
+  });
+  $("dl").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([$("out").value], {type: "text/markdown"}));
+    a.download = fileOf(read());
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  window.__agent = {gen: gen, check: check, path: pathOf};
+  build();
+})();
+</script>
+</body>
+</html>
