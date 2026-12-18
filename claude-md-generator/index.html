@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLAUDE.md Generator: build a project instruction file in one minute (free)</title>
+<meta name="description" content="Free CLAUDE.md and AGENTS.md generator. Pick your stack, tick the rules you want, copy the file. Runs in your browser, nothing is uploaded, no sign-up.">
+<link rel="canonical" href="https://machinebout.github.io/claude-md-generator/">
+<meta property="og:title" content="CLAUDE.md Generator (free, runs in your browser)">
+<meta property="og:description" content="Pick your stack, tick the rules you want, copy a clean CLAUDE.md or AGENTS.md. Nothing is uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://machinebout.github.io/claude-md-generator/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:760px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font:inherit;font-size:14px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#1b1512;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:560px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.meta b{color:var(--ok)}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>CLAUDE.md</span> Generator</h1>
+  <p class="lead">Pick your stack, tick the rules you want your coding agent to follow, and copy a clean project instruction file. Free, no sign-up. It runs in your browser and nothing you type leaves this page.</p>
+</header>
+
+<main>
+<section class="card" id="form">
+  <h2>1. Project</h2>
+  <label for="pname">Project name</label>
+  <input type="text" id="pname" placeholder="acme-web" autocomplete="off">
+  <label for="pdesc">What it is, in one sentence</label>
+  <input type="text" id="pdesc" placeholder="Customer dashboard for the Acme billing API" autocomplete="off">
+
+  <h2>2. Stack</h2>
+  <div class="chips" id="stack" role="group" aria-label="Stack"></div>
+  <label for="extra">Frameworks and key libraries (optional)</label>
+  <input type="text" id="extra" placeholder="Next.js 15, Prisma, Tailwind, Vitest" autocomplete="off">
+
+  <h2>3. Commands</h2>
+  <p class="meta" style="margin-top:0">Filled in from your stack. Edit them so they match your project exactly: these are the lines an agent uses most.</p>
+  <div class="grid2">
+    <div><label for="c_install">Install</label><input type="text" id="c_install" autocomplete="off"></div>
+    <div><label for="c_dev">Run locally</label><input type="text" id="c_dev" autocomplete="off"></div>
+    <div><label for="c_test">Test (all)</label><input type="text" id="c_test" autocomplete="off"></div>
+    <div><label for="c_test1">Test (one file)</label><input type="text" id="c_test1" autocomplete="off"></div>
+    <div><label for="c_lint">Lint / format</label><input type="text" id="c_lint" autocomplete="off"></div>
+    <div><label for="c_type">Type check / build</label><input type="text" id="c_type" autocomplete="off"></div>
+  </div>
+
+  <h2>4. Where things live</h2>
+  <label for="layout">One folder per line, with what is in it (optional)</label>
+  <textarea id="layout" placeholder="src/app: routes and pages&#10;src/lib: shared helpers, no React here&#10;prisma/: schema and migrations"></textarea>
+
+  <h2>5. Working rules</h2>
+  <div class="checks" id="rules"></div>
+
+  <h2>6. Code style</h2>
+  <div class="checks" id="style"></div>
+
+  <h2>7. Hands off</h2>
+  <label for="protect">Files and folders the agent must not edit, comma separated (optional)</label>
+  <input type="text" id="protect" placeholder=".env*, migrations/, package-lock.json, dist/" autocomplete="off">
+
+  <h2>8. Git</h2>
+  <label for="commits">Commit messages</label>
+  <select id="commits">
+    <option value="none">Do not mention</option>
+    <option value="conventional">Conventional Commits (feat:, fix:, chore: ...)</option>
+    <option value="imperative">Short imperative subject line ("Add retry to upload")</option>
+  </select>
+  <div class="checks" id="git"></div>
+
+  <h2>9. Anything else</h2>
+  <label for="notes">Gotchas a new teammate would need to hear on day one (optional, one per line)</label>
+  <textarea id="notes" placeholder="The staging database is shared: never run seed scripts against it&#10;Dates are stored in UTC and formatted only in the UI layer"></textarea>
+</section>
+
+<section class="card out">
+  <div class="bar">
+    <span class="name" id="fname">CLAUDE.md</span>
+    <div class="chips" id="target" role="group" aria-label="File name">
+      <button type="button" data-v="CLAUDE.md" aria-pressed="true">CLAUDE.md</button>
+      <button type="button" data-v="AGENTS.md" aria-pressed="false">AGENTS.md</button>
+    </div>
+  </div>
+  <textarea id="out" spellcheck="false" aria-label="Generated file"></textarea>
+  <div class="bar" style="margin:12px 0 0">
+    <button class="btn" id="copy" type="button">Copy</button>
+    <button class="btn ghost" id="dl" type="button">Download file</button>
+    <button class="btn ghost" id="reset" type="button">Reset</button>
+    <span class="meta" id="stat" style="margin:0 0 0 auto"></span>
+  </div>
+  <p class="meta">Save it in the root folder of your repository. You can edit the text above before copying.</p>
+</section>
+
+<section class="card wide cta">
+  <h3>Want the rest of the setup too?</h3>
+  <p>The <b>Claude Code Starter Kit</b> adds what this page cannot generate: ready-made skills, subagents, a settings example and two tested safety hooks, as 19 plain-text files you drop into a project. Pay what you want, from $2.</p>
+  <a class="btn" href="https://machinebout.gumroad.com/l/claude-code-starter-kit" rel="noopener">Get the Starter Kit</a>
+  <a class="btn ghost" href="https://github.com/machinebout/claude-code-starter" rel="noopener">Free sample on GitHub</a>
+  <a class="btn ghost" href="https://machinebout.gumroad.com/l/ask-better" rel="noopener">Ask Better: 20 prompt patterns</a>
+  <a class="btn ghost" href="/claude-code-permissions/">Free permissions builder</a>
+  <a class="btn ghost" href="/claude-code-hooks/">Free hooks generator</a>
+  <a class="btn ghost" href="/skill-md-generator/">Free SKILL.md generator</a>
+  <a class="btn ghost" href="/claude-code-subagent-generator/">Free subagent generator</a>
+</section>
+
+<section class="card wide faq">
+  <h2>Questions</h2>
+  <h3>What is a CLAUDE.md file?</h3>
+  <p>It is a plain Markdown file in the root of your repository that Claude Code reads at the start of a session. It carries the things you would otherwise repeat in every prompt: how to run the tests, where code lives, which rules to follow and which files to leave alone.</p>
+  <h3>What is AGENTS.md?</h3>
+  <p>The same idea under a tool-neutral name that several other coding agents look for. The content this page writes works for both, so pick the file name your tool reads. If your team uses more than one tool, keep one file and point the other at it.</p>
+  <h3>What makes a good one?</h3>
+  <ul>
+    <li><b>Short.</b> The file is read every session. One screen of specific rules beats five screens of general advice.</li>
+    <li><b>Commands first.</b> Exact, copy-paste commands for install, test, lint and build are the most used lines in the file.</li>
+    <li><b>Specific over polite.</b> "Run <code>npm test</code> before you say a task is done" works. "Please write good code" does nothing.</li>
+    <li><b>Yours.</b> Add a line every time the agent repeats a mistake, and delete lines that no longer matter.</li>
+  </ul>
+  <h3>Is anything I type sent anywhere?</h3>
+  <p>No. This page is a single static file with no analytics, no cookies and no network requests after it loads. Your answers are kept only in your own browser (local storage) so a refresh does not lose them. Press Reset to clear them.</p>
+</section>
+</main>
+
+<footer>
+  Made by Machine Bout. An independent tool, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic.
+  More free resources: <a href="https://machinebout.github.io/">machinebout.github.io</a>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var STACKS = {
+    "TypeScript": {install: "npm install", dev: "npm run dev", test: "npm test", test1: "npm test -- path/to/file.test.ts", lint: "npm run lint", type: "npx tsc --noEmit"},
+    "JavaScript": {install: "npm install", dev: "npm run dev", test: "npm test", test1: "npm test -- path/to/file.test.js", lint: "npm run lint", type: "npm run build"},
+    "Python": {install: "pip install -e \".[dev]\"", dev: "python -m app", test: "pytest", test1: "pytest tests/test_file.py -k name", lint: "ruff check . && ruff format .", type: "mypy ."},
+    "Go": {install: "go mod download", dev: "go run .", test: "go test ./...", test1: "go test ./pkg/name -run TestName", lint: "gofmt -l . && go vet ./...", type: "go build ./..."},
+    "Rust": {install: "cargo fetch", dev: "cargo run", test: "cargo test", test1: "cargo test test_name", lint: "cargo fmt --check && cargo clippy -- -D warnings", type: "cargo check"},
+    "Java": {install: "./gradlew dependencies", dev: "./gradlew run", test: "./gradlew test", test1: "./gradlew test --tests \"ClassNameTest\"", lint: "./gradlew spotlessApply", type: "./gradlew build"},
+    "C#": {install: "dotnet restore", dev: "dotnet run", test: "dotnet test", test1: "dotnet test --filter \"FullyQualifiedName~ClassName\"", lint: "dotnet format", type: "dotnet build"},
+    "PHP": {install: "composer install", dev: "php artisan serve", test: "vendor/bin/phpunit", test1: "vendor/bin/phpunit tests/FileTest.php", lint: "vendor/bin/pint", type: "vendor/bin/phpstan analyse"},
+    "Ruby": {install: "bundle install", dev: "bin/rails server", test: "bundle exec rspec", test1: "bundle exec rspec spec/file_spec.rb", lint: "bundle exec rubocop -A", type: ""},
+    "Other": {install: "", dev: "", test: "", test1: "", lint: "", type: ""}
+  };
+  var RULES = [
+    ["plan", "Plan before large changes", "For any change that touches more than two files, write a short plan first and wait for approval before editing.", true],
+    ["verify", "Run the tests before calling a task done", "Before saying a task is done, run the tests and the linter and report the real result. If you could not run them, say so.", true],
+    ["small", "Keep diffs small", "Make the smallest change that solves the task. Do not refactor, rename or reformat code you were not asked to touch.", true],
+    ["deps", "Ask before adding dependencies", "Do not add, remove or upgrade a dependency without asking first.", true],
+    ["secrets", "Never touch secrets", "Never read, print, commit or paste the contents of secret files, keys or tokens.", true],
+    ["guess", "Ask instead of guessing", "If a requirement is unclear or two readings are possible, ask one precise question instead of guessing.", false],
+    ["tests", "New behaviour needs a test", "Every bug fix and every new behaviour comes with a test that fails without the change.", false],
+    ["notests", "Never weaken a test to make it pass", "Never delete, skip or loosen a failing test to get a green run. Fix the code, or explain why the test is wrong.", false],
+    ["read", "Read before writing", "Read the surrounding code and follow the patterns already used in the file before adding new ones.", false],
+    ["destructive", "Confirm destructive commands", "Ask before running anything that deletes data, rewrites git history or touches a remote system.", false]
+  ];
+  var STYLE = [
+    ["match", "Match the existing style", "Match the style of the file you are editing, even where you would choose differently.", true],
+    ["comments", "Comments explain why, not what", "Write comments only where the reason is not obvious from the code. No comments that restate the line below.", true],
+    ["names", "Clear names over short names", "Prefer clear, full names over abbreviations.", false],
+    ["errors", "No silent failures", "Never swallow an error silently. Handle it, or let it surface with a message that says what failed.", false],
+    ["dead", "No dead code", "Do not leave commented-out code, unused imports or unused variables behind.", false],
+    ["types", "No escape hatches in types", "Do not use escape hatches in the type system (such as `any` or blanket ignore comments) to make an error go away.", false]
+  ];
+  var GIT = [
+    ["nocommit", "Do not commit unless asked", "Do not commit or push unless explicitly asked to.", true],
+    ["branch", "Work on a branch", "Never commit directly to the main branch. Create a branch for each task.", false],
+    ["noforce", "Never force push", "Never force push and never rewrite published history.", false]
+  ];
+  var KEY = "claude-md-generator-v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var state = {stack: [], target: "CLAUDE.md", checks: {}, touched: {}};
+  var TEXT = ["pname", "pdesc", "extra", "c_install", "c_dev", "c_test", "c_test1", "c_lint", "c_type", "layout", "protect", "notes"];
+  var CMD = {c_install: "install", c_dev: "dev", c_test: "test", c_test1: "test1", c_lint: "lint", c_type: "type"};
+
+  function buildChecks(host, list) {
+    list.forEach(function (r) {
+      var lab = document.createElement("label");
+      var cb = document.createElement("input");
+      cb.type = "checkbox"; cb.id = "k_" + r[0];
+      cb.checked = state.checks[r[0]] === undefined ? r[3] : state.checks[r[0]];
+      cb.addEventListener("change", function () { state.checks[r[0]] = cb.checked; render(); });
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode(r[1]));
+      host.appendChild(lab);
+    });
+  }
+
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (s && typeof s === "object") {
+        state.stack = Array.isArray(s.stack) ? s.stack.filter(function (x) { return STACKS[x]; }) : [];
+        state.target = s.target === "AGENTS.md" ? "AGENTS.md" : "CLAUDE.md";
+        state.checks = s.checks || {};
+        state.touched = s.touched || {};
+        TEXT.forEach(function (id) { if (typeof (s.text || {})[id] === "string") { $(id).value = s.text[id]; } });
+        if (typeof s.commits === "string") { $("commits").value = s.commits; }
+      }
+    } catch (e) { /* storage unavailable: the page still works */ }
+  }
+
+  function save() {
+    try {
+      var text = {};
+      TEXT.forEach(function (id) { text[id] = $(id).value; });
+      localStorage.setItem(KEY, JSON.stringify({stack: state.stack, target: state.target, checks: state.checks, touched: state.touched, text: text, commits: $("commits").value}));
+    } catch (e) { /* ignore */ }
+  }
+
+  function fillCommands() {
+    var first = state.stack.length ? STACKS[state.stack[0]] : null;
+    Object.keys(CMD).forEach(function (id) {
+      if (!state.touched[id]) { $(id).value = first ? first[CMD[id]] : ""; }
+    });
+  }
+
+  function isOn(list, key) {
+    var r = list.filter(function (x) { return x[0] === key; })[0];
+    return state.checks[key] === undefined ? r[3] : state.checks[key];
+  }
+
+  function lines(id) {
+    return $(id).value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+
+  function generate() {
+    var v = function (id) { return $(id).value.trim(); };
+    var o = [];
+    o.push("# " + (v("pname") || "Project"));
+    o.push("");
+    if (v("pdesc")) { o.push(v("pdesc").replace(/\.?$/, ".")); o.push(""); }
+    var stack = state.stack.filter(function (s) { return s !== "Other"; });
+    if (stack.length || v("extra")) {
+      o.push("## Stack");
+      if (stack.length) { o.push("- Language: " + stack.join(", ")); }
+      if (v("extra")) { o.push("- Frameworks and libraries: " + v("extra")); }
+      o.push("");
+    }
+    var cmds = [["Install", "c_install"], ["Run locally", "c_dev"], ["Test (all)", "c_test"], ["Test (one file)", "c_test1"], ["Lint / format", "c_lint"], ["Type check / build", "c_type"]]
+      .filter(function (c) { return v(c[1]); });
+    if (cmds.length) {
+      o.push("## Commands");
+      cmds.forEach(function (c) { o.push("- " + c[0] + ": `" + v(c[1]) + "`"); });
+      if (v("c_test1")) { o.push("- Prefer running the one affected test file while working; run the full suite at the end."); }
+      o.push("");
+    }
+    var lay = lines("layout");
+    if (lay.length) {
+      o.push("## Where things live");
+      lay.forEach(function (l) {
+        var m = l.match(/^([^:]+):\s*(.+)$/);
+        o.push(m ? "- `" + m[1].trim() + "`: " + m[2] : "- " + l);
+      });
+      o.push("");
+    }
+    var rules = RULES.filter(function (r) { return isOn(RULES, r[0]); });
+    if (rules.length) {
+      o.push("## Working rules");
+      rules.forEach(function (r) { o.push("- " + r[2]); });
+      o.push("");
+    }
+    var style = STYLE.filter(function (r) { return isOn(STYLE, r[0]); });
+    if (style.length) {
+      o.push("## Code style");
+      style.forEach(function (r) { o.push("- " + r[2]); });
+      o.push("");
+    }
+    var prot = v("protect").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    if (prot.length) {
+      o.push("## Hands off");
+      o.push("Do not edit these without being asked to in the current task:");
+      prot.forEach(function (p) { o.push("- `" + p + "`"); });
+      o.push("");
+    }
+    var git = GIT.filter(function (r) { return isOn(GIT, r[0]); });
+    var cm = $("commits").value;
+    if (git.length || cm !== "none") {
+      o.push("## Git");
+      git.forEach(function (r) { o.push("- " + r[2]); });
+      if (cm === "conventional") { o.push("- Commit messages follow Conventional Commits: `type(scope): summary`, for example `fix(auth): handle expired refresh token`."); }
+      if (cm === "imperative") { o.push("- Commit messages: one short imperative subject line (\"Add retry to upload\"), then a blank line and the reason if it is not obvious."); }
+      o.push("");
+    }
+    var notes = lines("notes");
+    if (notes.length) {
+      o.push("## Things to know");
+      notes.forEach(function (n) { o.push("- " + n.replace(/^[-*]\s*/, "")); });
+      o.push("");
+    }
+    return o.join("\n").replace(/\n+$/, "\n");
+  }
+
+  function render() {
+    var text = generate();
+    $("out").value = text;
+    $("fname").textContent = state.target;
+    var n = text.split("\n").length - 1;
+    var words = text.split(/\s+/).filter(Boolean).length;
+    $("stat").innerHTML = n + " lines, " + words + " words" + (n <= 60 ? " <b>(short enough)</b>" : " (consider trimming)");
+    save();
+  }
+
+  function chipGroup(host, values, isPressed, onClick) {
+    values.forEach(function (name) {
+      var b = host.querySelector('[data-v="' + name + '"]');
+      if (!b) {
+        b = document.createElement("button");
+        b.type = "button"; b.dataset.v = name; b.textContent = name;
+        host.appendChild(b);
+      }
+      b.setAttribute("aria-pressed", isPressed(name) ? "true" : "false");
+      b.onclick = function () { onClick(name); };
+    });
+  }
+
+  function drawChips() {
+    chipGroup($("stack"), Object.keys(STACKS), function (n) { return state.stack.indexOf(n) >= 0; }, function (n) {
+      var i = state.stack.indexOf(n);
+      if (i >= 0) { state.stack.splice(i, 1); } else { state.stack.push(n); }
+      fillCommands(); drawChips(); render();
+    });
+    chipGroup($("target"), ["CLAUDE.md", "AGENTS.md"], function (n) { return state.target === n; }, function (n) {
+      state.target = n; drawChips(); render();
+    });
+  }
+
+  load();
+  buildChecks($("rules"), RULES);
+  buildChecks($("style"), STYLE);
+  buildChecks($("git"), GIT);
+  drawChips();
+  fillCommands();
+  TEXT.forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      if (CMD[id]) { state.touched[id] = true; }
+      render();
+    });
+  });
+  $("commits").addEventListener("change", render);
+
+  $("copy").addEventListener("click", function () {
+    var t = $("out");
+    var done = function () { $("copy").textContent = "Copied"; setTimeout(function () { $("copy").textContent = "Copy"; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t.value).then(done, function () { t.select(); document.execCommand("copy"); done(); });
+    } else { t.select(); document.execCommand("copy"); done(); }
+  });
+  $("dl").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([$("out").value], {type: "text/markdown"}));
+    a.download = state.target;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+  $("reset").addEventListener("click", function () {
+    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    location.reload();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
