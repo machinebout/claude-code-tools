@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code Hooks Generator: ready-to-paste hooks for settings.json (free)</title>
+<meta name="description" content="Free Claude Code hooks generator. Tick what you want (notifications, auto-format, protected files, blocked commands, command log) and copy a valid hooks block plus the scripts. Runs in your browser.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-hooks/">
+<meta property="og:title" content="Claude Code Hooks Generator (free, runs in your browser)">
+<meta property="og:description" content="Tick the hooks you want and copy a valid hooks block for settings.json, with the scripts it needs.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-hooks/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.recipe{border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:10px 0}
+.recipe.on{border-color:var(--accent)}
+.recipe>label{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:16px;margin:0;cursor:pointer}
+.recipe>label input{margin-top:6px;accent-color:var(--accent)}
+.recipe>label small{display:block;color:var(--muted);font-size:13.5px}
+.recipe .opts{display:none;margin:6px 0 2px 26px}
+.recipe.on .opts{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+pre,textarea.code{width:100%;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+#out{height:380px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn.small{padding:5px 12px;font-size:14px}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.file{margin-top:18px}
+.file textarea{height:230px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ol.steps{margin:8px 0 0;padding-left:20px;font-size:14.5px;color:#d9d1c6}
+ol.steps li{margin:5px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Claude Code <span>Hooks</span> Generator</h1>
+  <p class="lead">Hooks are shell commands Claude Code runs at fixed points: before a tool call, after an edit, when it needs you. Tick what you want and copy a valid <code>hooks</code> block for <code>settings.json</code>, with the scripts it needs. Free, no sign-up, and nothing you type leaves this page.</p>
+</header>
+
+<main>
+<section class="card" id="form">
+  <h2>1. Which file is this for?</h2>
+  <select id="scope" aria-label="Settings file">
+    <option value="project">.claude/settings.json (this project, shared with the team)</option>
+    <option value="local">.claude/settings.local.json (this project, only me)</option>
+    <option value="user">~/.claude/settings.json (all my projects)</option>
+  </select>
+
+  <h2>2. What should happen?</h2>
+
+  <div class="recipe" data-r="notify">
+    <label><input type="checkbox" id="on_notify" checked><span>Notify me when Claude needs input<small>Desktop notification, so you can leave the terminal.</small></span></label>
+    <div class="opts grid2">
+      <div><label for="os">My system</label><select id="os"><option value="mac">macOS</option><option value="linux">Linux</option><option value="win">Windows (PowerShell)</option></select></div>
+      <div><label for="ntype">When</label><select id="ntype"><option value="">any notification</option><option value="permission_prompt">only permission prompts</option><option value="idle_prompt">only when idle after a reply</option><option value="permission_prompt|idle_prompt">permission prompts and idle</option></select></div>
+    </div>
+  </div>
+
+  <div class="recipe" data-r="format">
+    <label><input type="checkbox" id="on_format"><span>Format every file Claude edits<small>Runs after each Edit or Write.</small></span></label>
+    <div class="opts">
+      <label for="fmt">Formatter</label>
+      <select id="fmt"><option value="prettier">Prettier (JS, TS, CSS, JSON, Markdown)</option><option value="ruff">Ruff (Python files)</option><option value="gofmt">gofmt (Go files)</option><option value="rustfmt">rustfmt (Rust files)</option><option value="custom">My own command</option></select>
+      <div id="fmtcustom" style="display:none"><label for="fmtcmd">Command. Use <code>"$f"</code> for the edited file.</label><input type="text" id="fmtcmd" placeholder='black "$f"' autocomplete="off"></div>
+    </div>
+  </div>
+
+  <div class="recipe" data-r="protect">
+    <label><input type="checkbox" id="on_protect"><span>Block edits to protected files<small>Stops Edit and Write before they run and tells Claude why.</small></span></label>
+    <div class="opts">
+      <label for="patterns">Protected paths (comma separated; a path is blocked when it contains one of these)</label>
+      <input type="text" id="patterns" value=".env, package-lock.json, .git/" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="recipe" data-r="block">
+    <label><input type="checkbox" id="on_block"><span>Block shell commands that contain certain text<small>Checks the whole command line before it runs.</small></span></label>
+    <div class="opts">
+      <label for="phrases">Blocked text (comma separated)</label>
+      <input type="text" id="phrases" value="rm -rf, git push --force, drop table" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="recipe" data-r="log">
+    <label><input type="checkbox" id="on_log"><span>Keep a log of every shell command<small>Appends each successful command to a text file.</small></span></label>
+    <div class="opts">
+      <label for="logpath">Log file</label>
+      <input type="text" id="logpath" value="~/.claude/command-log.txt" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="recipe" data-r="compact">
+    <label><input type="checkbox" id="on_compact"><span>Remind Claude of the rules after compaction<small>Compaction can drop details. This puts them back.</small></span></label>
+    <div class="opts">
+      <label for="reminder">Reminder text</label>
+      <input type="text" id="reminder" value="Reminder: use Bun, not npm. Run bun test before committing." autocomplete="off">
+    </div>
+  </div>
+
+  <div class="recipe" data-r="audit">
+    <label><input type="checkbox" id="on_audit"><span>Record settings changes<small>One JSON line per change to a settings or skills file during a session.</small></span></label>
+  </div>
+
+  <div class="recipe" data-r="direnv">
+    <label><input type="checkbox" id="on_direnv"><span>Load direnv variables<small>At session start and each time Claude changes directory.</small></span></label>
+  </div>
+</section>
+
+<section class="card" id="result">
+  <div class="bar">
+    <span class="name" id="fname">.claude/settings.json</span>
+    <span class="meta" id="stat" style="margin:0"></span>
+  </div>
+  <textarea id="out" class="code" spellcheck="false" aria-label="Generated settings" readonly></textarea>
+  <div class="bar" style="margin:12px 0 0">
+    <button class="btn" id="copy" type="button">Copy</button>
+    <button class="btn ghost" id="dl" type="button">Download file</button>
+    <button class="btn ghost" id="reset" type="button">Reset</button>
+  </div>
+  <div id="files"></div>
+  <h2>Then</h2>
+  <ol class="steps" id="steps"></ol>
+</section>
+
+<section class="card wide cta">
+  <h3>Prefer hooks that need no bash and no jq?</h3>
+  <p>The scripts on this page are the short bash versions. The <b>Claude Code Starter Kit</b> ships two fuller safety hooks written in Node (one guards shell commands, one protects files), tested on 45 inputs, together with skills, subagents and a settings example: 19 plain-text files you drop into a project. Pay what you want, from $2.</p>
+  <a class="btn" href="https://machinebout.gumroad.com/l/claude-code-starter-kit" rel="noopener">Get the Starter Kit</a>
+  <a class="btn ghost" href="https://github.com/machinebout/claude-code-starter" rel="noopener">Free sample on GitHub</a>
+  <a class="btn ghost" href="/claude-code-permissions/">Free permissions builder</a>
+  <a class="btn ghost" href="/claude-md-generator/">Free CLAUDE.md generator</a>
+  <a class="btn ghost" href="/skill-md-generator/">Free SKILL.md generator</a>
+  <a class="btn ghost" href="/claude-code-subagent-generator/">Free subagent generator</a>
+</section>
+
+<section class="card wide faq">
+  <h2>How Claude Code hooks work</h2>
+  <h3>What does the hooks block look like?</h3>
+  <p>One <code>hooks</code> object. Each key is an event name. Each event holds a list of groups, and each group has an optional <code>matcher</code> and a list of handlers. If your file already has a <code>hooks</code> key, add new events next to the existing ones instead of replacing the whole object.</p>
+  <h3>Which events are used most?</h3>
+  <table>
+    <tr><th>Event</th><th>Fires</th><th>The matcher filters</th></tr>
+    <tr><td><code>PreToolUse</code></td><td>before a tool call runs; can block it</td><td>tool name, such as <code>Bash</code> or <code>Edit|Write</code></td></tr>
+    <tr><td><code>PostToolUse</code></td><td>after a tool call succeeds</td><td>tool name</td></tr>
+    <tr><td><code>Notification</code></td><td>when Claude Code sends a notification</td><td>notification type, such as <code>permission_prompt</code> or <code>idle_prompt</code></td></tr>
+    <tr><td><code>SessionStart</code></td><td>when a session begins or resumes</td><td><code>startup</code>, <code>resume</code>, <code>clear</code>, <code>compact</code>, <code>fork</code></td></tr>
+    <tr><td><code>UserPromptSubmit</code></td><td>when a prompt is submitted, before Claude reads it</td><td>no matcher</td></tr>
+    <tr><td><code>Stop</code></td><td>when Claude finishes responding</td><td>no matcher</td></tr>
+    <tr><td><code>ConfigChange</code></td><td>when a configuration file changes during a session</td><td><code>user_settings</code>, <code>project_settings</code>, <code>local_settings</code>, <code>policy_settings</code>, <code>skills</code></td></tr>
+  </table>
+  <h3>How does a hook block something?</h3>
+  <p>The hook receives the event as JSON on stdin (for a shell command: <code>tool_name</code> and <code>tool_input.command</code>; for an edit: <code>tool_input.file_path</code>). <b>Exit 2</b> blocks the action, and what you wrote to stderr goes back to Claude as feedback. <b>Exit 0</b> means no objection: for <code>PreToolUse</code> the call still goes through the normal permission flow, so exit 0 does not approve anything. Some events cannot be blocked, <code>SessionStart</code> for example.</p>
+  <h3>Can a hook answer with more than block or pass?</h3>
+  <p>Yes: exit 0 and print JSON. A <code>PreToolUse</code> hook can return <code>hookSpecificOutput.permissionDecision</code> of <code>"deny"</code>, <code>"ask"</code> or <code>"allow"</code> with a <code>permissionDecisionReason</code>. When several hooks answer for the same call, the most restrictive answer wins. Choose one style per hook: exit 2 with a message, or exit 0 with JSON.</p>
+  <h3>Mistakes that make a hook silently do nothing</h3>
+  <ul>
+    <li>The script is not executable. On macOS and Linux run <code>chmod +x</code> on it.</li>
+    <li>JSON fields at the wrong level: <code>additionalContext</code> must sit inside <code>hookSpecificOutput</code>; at the top level it is ignored.</li>
+    <li>Your shell profile prints text before the hook's JSON, so the output is no longer valid JSON.</li>
+    <li>An <code>if</code> filter on an event that does not support it. It works on tool events such as <code>PreToolUse</code> and <code>PostToolUse</code>; elsewhere the hook does not run.</li>
+    <li>A matcher on an event without matcher support, such as <code>Stop</code> or <code>UserPromptSubmit</code>.</li>
+    <li>A hook that only matches <code>Edit|Write</code> does not see files changed by shell commands.</li>
+  </ul>
+  <h3>How do I check that it works?</h3>
+  <p>Type <code>/hooks</code> in Claude Code: your hook should be listed under its event. To switch all hooks off for a while, set <code>"disableAllHooks": true</code>.</p>
+  <h3>Where do these recipes come from?</h3>
+  <p>They follow the examples in the official Claude Code hooks guide, read on 18 December 2026, with your values filled in. The JSON is built and parsed in this page. The bash scripts were not run by us on your system: read them before you use them, as you should with any script. If this page and the documentation disagree, the documentation is right.</p>
+  <h3>Is anything I type sent anywhere?</h3>
+  <p>No. This page is a single static file with no analytics, no cookies and no network requests after it loads. Your answers are kept only in your own browser (local storage). Press Reset to clear them.</p>
+</section>
+</main>
+
+<footer>
+  Made by Machine Bout. An independent tool, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic.
+  More free resources: <a href="https://machinebout.github.io/">machinebout.github.io</a>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "mb-hooks-v1";
+  var FILES = {project: ".claude/settings.json", local: ".claude/settings.local.json", user: "~/.claude/settings.json"};
+  var RECIPES = ["notify", "format", "protect", "block", "log", "compact", "audit", "direnv"];
+  var TEXTS = ["scope", "os", "ntype", "fmt", "fmtcmd", "patterns", "phrases", "logpath", "reminder"];
+  var $ = function (id) { return document.getElementById(id); };
+  function list(v) { return v.split(",").map(function (s) { return s.trim(); }).filter(Boolean); }
+  function dq(s) { return '"' + s.replace(/[\\"$`]/g, "\\$&") + '"'; }          // safe inside bash double quotes
+  function sq(s) { return "'" + s.replace(/'/g, "'\\''") + "'"; }               // safe inside bash single quotes
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+
+  var NOTIFY = {
+    mac: "osascript -e 'display notification \"Claude Code needs your attention\" with title \"Claude Code\"'",
+    linux: "notify-send 'Claude Code' 'Claude Code needs your attention'",
+    win: "powershell.exe -Command \"[System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms'); [System.Windows.Forms.MessageBox]::Show('Claude Code needs your attention', 'Claude Code')\""
+  };
+  var PRE = "f=$(jq -r '.tool_input.file_path') && ";
+  var FMT = {
+    prettier: PRE + 'npx prettier --write --ignore-unknown "$f"',
+    ruff: PRE + 'case "$f" in *.py) ruff format "$f" ;; esac',
+    gofmt: PRE + 'case "$f" in *.go) gofmt -w "$f" ;; esac',
+    rustfmt: PRE + 'case "$f" in *.rs) rustfmt "$f" ;; esac'
+  };
+
+  function script(kind, items) {
+    if (kind === "protect") return [
+      "#!/bin/bash",
+      "# protect-files.sh: blocks Edit and Write on protected paths (exit 2 = block)",
+      "",
+      "INPUT=$(cat)",
+      "",
+      "# Exit 2 if jq can't read the input.",
+      "# A missing file_path becomes an empty string, so the script doesn't block the call.",
+      "FILE_PATH=$(echo \"$INPUT\" | jq -er '.tool_input.file_path // \"\"') || { echo \"Blocked: can't read hook input\" >&2; exit 2; }",
+      "",
+      "# Normalize Windows backslash separators so the patterns below match",
+      "FILE_PATH=\"${FILE_PATH//\\\\//}\"",
+      "",
+      "PROTECTED_PATTERNS=(" + items.map(dq).join(" ") + ")",
+      "",
+      "for pattern in \"${PROTECTED_PATTERNS[@]}\"; do",
+      "  if [[ \"$FILE_PATH\" == *\"$pattern\"* ]]; then",
+      "    echo \"Blocked: $FILE_PATH matches protected pattern '$pattern'\" >&2",
+      "    exit 2",
+      "  fi",
+      "done",
+      "",
+      "exit 0",
+      ""
+    ].join("\n");
+    return [
+      "#!/bin/bash",
+      "# block-commands.sh: blocks shell commands that contain listed text (exit 2 = block)",
+      "",
+      "INPUT=$(cat)",
+      "",
+      "# Exit 2 if jq can't read the input.",
+      "# A missing command becomes an empty string, so the script makes no decision.",
+      "COMMAND=$(echo \"$INPUT\" | jq -er '.tool_input.command // \"\"') || { echo \"Blocked: can't read hook input\" >&2; exit 2; }",
+      "",
+      "BLOCKED_TEXT=(" + items.map(dq).join(" ") + ")",
+      "",
+      "for text in \"${BLOCKED_TEXT[@]}\"; do",
+      "  if [[ \"$COMMAND\" == *\"$text\"* ]]; then",
+      "    echo \"Blocked: this command contains '$text', which is not allowed here\" >&2   # stderr becomes Claude's feedback",
+      "    exit 2                                                                        # exit 2 = block the action",
+      "  fi",
+      "done",
+      "",
+      "exit 0  # exit 0 = no decision; the normal permission flow applies",
+      ""
+    ].join("\n");
+  }
+
+  function build() {
+    var scope = $("scope").value, events = {}, order = [], files = [], steps = [], needJq = false, n = 0;
+    var dir = scope === "user" ? "~/.claude/hooks/" : ".claude/hooks/";
+    var run = function (name) { return scope === "user" ? "~/.claude/hooks/" + name : '"$CLAUDE_PROJECT_DIR"/.claude/hooks/' + name; };
+    function put(event, matcher, command) {
+      var groups = events[event], g = null, i;
+      if (!groups) { groups = events[event] = []; order.push(event); }
+      for (i = 0; i < groups.length; i++) if (groups[i].matcher === matcher) g = groups[i];
+      if (!g) { g = matcher === null ? {hooks: []} : {matcher: matcher, hooks: []}; if (matcher === null) g.matcher = undefined; groups.push(g); }
+      g.hooks.push({type: "command", command: command});
+      n++;
+    }
+    RECIPES.forEach(function (r) { document.querySelector('.recipe[data-r="' + r + '"]').className = "recipe" + ($("on_" + r).checked ? " on" : ""); });
+    $("fmtcustom").style.display = $("fmt").value === "custom" ? "block" : "none";
+
+    if ($("on_protect").checked && list($("patterns").value).length) {
+      put("PreToolUse", "Edit|Write", run("protect-files.sh"));
+      files.push({name: dir + "protect-files.sh", body: script("protect", list($("patterns").value))});
+      needJq = true;
+    }
+    if ($("on_block").checked && list($("phrases").value).length) {
+      put("PreToolUse", "Bash", run("block-commands.sh"));
+      files.push({name: dir + "block-commands.sh", body: script("block", list($("phrases").value))});
+      needJq = true;
+    }
+    if ($("on_format").checked) {
+      var cmd = $("fmt").value === "custom" ? ($("fmtcmd").value.trim() ? PRE + $("fmtcmd").value.trim() : "") : FMT[$("fmt").value];
+      if (cmd) { put("PostToolUse", "Edit|Write", cmd); needJq = true; }
+    }
+    if ($("on_log").checked && $("logpath").value.trim()) {
+      var lp = $("logpath").value.trim();
+      put("PostToolUse", "Bash", "jq -r '.tool_input.command' >> " + (/^~\/[\w.\/-]+$/.test(lp) || /^[\w.\/-]+$/.test(lp) ? lp : dq(lp)));
+      needJq = true;
+    }
+    if ($("on_notify").checked) put("Notification", $("ntype").value, NOTIFY[$("os").value]);
+    if ($("on_compact").checked && $("reminder").value.trim()) put("SessionStart", "compact", "echo " + sq($("reminder").value.trim()));
+    if ($("on_direnv").checked) {
+      put("SessionStart", "startup|resume|clear|fork", 'direnv export bash > "$CLAUDE_ENV_FILE"');
+      put("CwdChanged", null, 'direnv export bash > "$CLAUDE_ENV_FILE"');
+    }
+    if ($("on_audit").checked) { put("ConfigChange", "", "jq -c '{timestamp: now | todate, source: .source, file: .file_path}' >> ~/claude-config-audit.log"); needJq = true; }
+
+    var hooks = {};
+    order.forEach(function (e) { hooks[e] = events[e]; });
+    var text = JSON.stringify({hooks: hooks}, null, 2) + "\n";
+    JSON.parse(text);
+    $("out").value = text;
+    $("fname").textContent = FILES[scope];
+    $("stat").textContent = n + (n === 1 ? " hook" : " hooks") + ", " + order.length + (order.length === 1 ? " event" : " events");
+
+    $("files").innerHTML = files.map(function (f, i) {
+      return '<div class="file"><div class="bar"><span class="name">' + esc(f.name) + '</span><button class="btn ghost small" type="button" data-copy="' + i + '">Copy</button></div><textarea class="code" readonly spellcheck="false" id="file' + i + '"></textarea></div>';
+    }).join("");
+    files.forEach(function (f, i) { $("file" + i).value = f.body; });
+
+    steps.push("Paste the block into <code>" + FILES[scope] + "</code>. If the file already has a <code>hooks</code> key, add these events inside it. Settings files are strict JSON: no comments, no trailing commas.");
+    if (files.length) steps.push("Save each script under the path shown above it, then make it executable: <code>chmod +x " + esc(dir) + "*.sh</code> (macOS and Linux).");
+    if (needJq) steps.push("Install <code>jq</code> if you do not have it: <code>brew install jq</code> on macOS, <code>apt-get install jq</code> on Debian and Ubuntu.");
+    if ($("on_notify").checked && $("os").value === "mac") steps.push("macOS: if no notification appears, run <code>osascript -e 'display notification \"test\"'</code> once, then allow notifications for Script Editor in System Settings.");
+    if ($("on_notify").checked && $("os").value === "win") steps.push("Windows: this opens a dialog box, which can appear behind the terminal window.");
+    if ($("on_direnv").checked) steps.push("Run <code>direnv allow</code> once in each directory that has an <code>.envrc</code>.");
+    if ($("on_protect").checked || $("on_block").checked) steps.push("These checks stop the usual route, not every route: Claude can still change a protected file through a shell command. Add permission deny rules too (see the <a href=\"/claude-code-permissions/\">permissions builder</a>).");
+    steps.push("Type <code>/hooks</code> in Claude Code and confirm each hook is listed under its event.");
+    $("steps").innerHTML = steps.map(function (s) { return "<li>" + s + "</li>"; }).join("");
+    save();
+  }
+
+  function save() {
+    var s = {};
+    TEXTS.forEach(function (id) { s[id] = $(id).value; });
+    RECIPES.forEach(function (r) { s["on_" + r] = $("on_" + r).checked; });
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function load() {
+    var s; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
+    if (!s) {
+      var p = navigator.platform || "";
+      $("os").value = /Win/i.test(p) ? "win" : /Mac/i.test(p) ? "mac" : "linux";
+      return;
+    }
+    TEXTS.forEach(function (id) { if (typeof s[id] === "string") $(id).value = s[id]; });
+    RECIPES.forEach(function (r) { if (typeof s["on_" + r] === "boolean") $("on_" + r).checked = s["on_" + r]; });
+  }
+  function copyText(t, btn) {
+    var done = function () { var o = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = o; }, 1500); };
+    var fallback = function () { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
+  }
+
+  load();
+  Array.prototype.forEach.call(document.querySelectorAll("#form input, #form select"), function (el) {
+    el.addEventListener("input", build); el.addEventListener("change", build);
+  });
+  $("copy").addEventListener("click", function () { copyText($("out").value, $("copy")); });
+  $("files").addEventListener("click", function (e) {
+    var i = e.target.getAttribute && e.target.getAttribute("data-copy");
+    if (i !== null && i !== undefined) copyText($("file" + i).value, e.target);
+  });
+  $("dl").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([$("out").value], {type: "application/json"}));
+    a.download = $("scope").value === "local" ? "settings.local.json" : "settings.json";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  $("reset").addEventListener("click", function () { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); });
+  build();
+})();
+</script>
+</body>
+</html>
