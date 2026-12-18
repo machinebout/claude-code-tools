@@ -1,6 +1,6 @@
 # Claude Code Tools
 
-Six free browser tools for setting up Claude Code. Each one is a single HTML file with no dependencies, no
+Seven free browser tools for setting up Claude Code. Each one is a single HTML file with no dependencies, no
 build step and no tracking. Nothing you type leaves the page.
 
 | Tool | What it makes | Use it online |
@@ -10,6 +10,7 @@ build step and no tracking. Nothing you type leaves the page.
 | Hooks Generator | A `hooks` block for `settings.json` with its scripts, from a list of recipes | [Open](https://machinebout.github.io/claude-code-hooks/) |
 | .mcp.json Checker and Builder | Checks a project `.mcp.json` for the mistakes that stop an MCP server from loading, and builds a valid entry with its `claude mcp add` command | [Open](https://machinebout.github.io/claude-code-mcp-json/) |
 | Permissions Builder | The `allow`, `ask` and `deny` rules of `settings.json`, and a check for rules that silently do nothing | [Open](https://machinebout.github.io/claude-code-permissions/) |
+| Command Guard Tester | Shows what a PreToolUse guard hook would deny, ask about or let through for the commands you paste, including `/bin/rm`, `bash -c` and `git -C`, the forms permission rules do not match. The hook itself: [pretooluse-shell-guard](https://github.com/machinebout/pretooluse-shell-guard) | [Open](https://machinebout.github.io/claude-code-command-guard-tester/) |
 | CLAUDE.md Generator | A clean `CLAUDE.md` or `AGENTS.md` for your stack | [Open](https://machinebout.github.io/claude-md-generator/) |
 
 Not sure which one you need? Read
@@ -32,6 +33,7 @@ claude-code-subagent-generator/index.html
 claude-code-mcp-json/index.html
 claude-code-hooks/index.html
 claude-code-permissions/index.html
+claude-code-command-guard-tester/index.html
 claude-md-generator/index.html
 ```
 
