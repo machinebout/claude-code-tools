@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code Permissions Builder: allow, ask and deny rules for settings.json (free)</title>
+<meta name="description" content="Free builder and checker for Claude Code permission rules. Pick your tools, protect secrets, get a valid settings.json, and catch the rule mistakes that silently do nothing. Runs in your browser.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-permissions/">
+<meta property="og:title" content="Claude Code Permissions Builder and rule checker (free)">
+<meta property="og:description" content="Build the permissions block of settings.json and catch rules that silently do nothing. Nothing is uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-permissions/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font:inherit;font-size:14px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#1b1512;font-weight:600}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.row{display:grid;grid-template-columns:1fr 118px;gap:10px;align-items:center;margin:6px 0}
+.row span{font-size:15px}
+.row select{padding:6px 8px;font-size:14px}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li b{font-family:Consolas,Menlo,monospace;font-weight:600;color:var(--ink);word-break:break-all}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Claude Code <span>Permissions</span> Builder</h1>
+  <p class="lead">Build the <code>permissions</code> block of a Claude Code <code>settings.json</code>: what runs without asking, what always asks, what is refused. The checker flags rules that look right but silently do nothing. Free, no sign-up, and nothing you type leaves this page.</p>
+</header>
+
+<main>
+<section class="card" id="form">
+  <h2>1. Which file is this for?</h2>
+  <select id="scope" aria-label="Settings file">
+    <option value="project">.claude/settings.json (shared with the team, committed)</option>
+    <option value="local">.claude/settings.local.json (only me, this project)</option>
+    <option value="user">~/.claude/settings.json (only me, every project)</option>
+  </select>
+
+  <h2>2. Run without asking</h2>
+  <label>Pick the tools your project uses. Each one adds allow rules for its everyday commands.</label>
+  <div class="chips" id="allow"></div>
+  <p class="meta">Read-only commands such as <code>ls</code>, <code>cat</code>, <code>grep</code> and read-only <code>git</code> already run without a prompt inside your working directory, so they need no rule.</p>
+
+  <h2>3. Keep secrets out of reach</h2>
+  <div class="checks">
+    <label><input type="checkbox" id="d_env" checked> Block reading <code>.env</code> files, at any depth</label>
+    <label><input type="checkbox" id="d_envkeep" checked> &hellip; but keep <code>.env.example</code> style files readable (leave only exact <code>.env</code>, <code>.env.local</code>, <code>.env.production</code> blocked)</label>
+    <label><input type="checkbox" id="d_secrets" checked> Block reading any <code>secrets/</code> folder</label>
+    <label><input type="checkbox" id="d_home"> Block reading SSH keys and cloud credentials in my home folder</label>
+  </div>
+  <label for="protect">Files or folders the agent must not edit (comma separated, end folders with <code>/</code>)</label>
+  <input type="text" id="protect" placeholder="migrations/, package-lock.json" autocomplete="off">
+
+  <h2>4. Risky commands</h2>
+  <div id="risky"></div>
+
+  <h2>5. Web and MCP</h2>
+  <label for="domains">Domains the agent may fetch without asking (comma separated)</label>
+  <input type="text" id="domains" placeholder="docs.python.org, *.github.com" autocomplete="off">
+  <label for="mcp">MCP servers whose tools may run without asking (server names, comma separated)</label>
+  <input type="text" id="mcp" placeholder="github, playwright" autocomplete="off">
+
+  <h2>6. Starting mode</h2>
+  <select id="mode" aria-label="Default permission mode">
+    <option value="">Leave unset (Claude Code's own default)</option>
+    <option value="default">default: ask before most edits, shell commands and network requests</option>
+    <option value="acceptEdits">acceptEdits: accept file edits and common filesystem commands</option>
+    <option value="plan">plan: explore first, no edits</option>
+    <option value="dontAsk">dontAsk: refuse anything that is not pre-approved</option>
+    <option value="auto">auto: a background classifier reviews actions</option>
+    <option value="bypassPermissions">bypassPermissions: skip prompts (containers and VMs only)</option>
+  </select>
+
+  <h2>7. Your own rules (optional)</h2>
+  <label for="custom">One rule per line. Start a line with <code>allow</code>, <code>ask</code> or <code>deny</code>. Or paste a whole existing <code>settings.json</code> here to check its rules.</label>
+  <textarea id="custom" class="mono" rows="5" spellcheck="false" placeholder="allow Bash(make test)&#10;ask Bash(terraform apply *)&#10;deny Read(//Users/me/private/**)"></textarea>
+</section>
+
+<section class="card out" id="result">
+  <div class="bar">
+    <span class="name" id="fname">.claude/settings.json</span>
+    <span class="meta" id="stat" style="margin:0"></span>
+  </div>
+  <textarea id="out" spellcheck="false" aria-label="Generated settings" readonly></textarea>
+  <div class="bar" style="margin:12px 0 0">
+    <button class="btn" id="copy" type="button">Copy</button>
+    <button class="btn ghost" id="dl" type="button">Download file</button>
+    <button class="btn ghost" id="reset" type="button">Reset</button>
+  </div>
+  <p class="meta">Already have a settings file? Copy only the <code>"permissions"</code> block into it. Settings files are strict JSON: no comments, no trailing commas. Run <code>/status</code> in Claude Code afterwards to confirm the file loaded.</p>
+  <h2>Checker</h2>
+  <ul class="notes" id="notes"></ul>
+</section>
+
+<section class="card wide cta">
+  <h3>Rules decide. Hooks inspect.</h3>
+  <p>A Bash rule matches the text of a command, so <code>Bash(rm *)</code> does not stop <code>/bin/rm</code> or <code>bash -c 'rm ...'</code>. To check the whole command before it runs you need a PreToolUse hook. The <b>Claude Code Starter Kit</b> has two of them ready to drop in (one guards shell commands, one protects files), tested on 45 inputs, plus skills, subagents and a settings example: 19 plain-text files. Pay what you want, from $2.</p>
+  <a class="btn" href="https://machinebout.gumroad.com/l/claude-code-starter-kit" rel="noopener">Get the Starter Kit</a>
+  <a class="btn ghost" href="https://github.com/machinebout/claude-code-starter" rel="noopener">Free sample on GitHub</a>
+  <a class="btn ghost" href="/claude-code-hooks/">Free hooks generator</a>
+  <a class="btn ghost" href="/claude-md-generator/">Free CLAUDE.md generator</a>
+  <a class="btn ghost" href="/skill-md-generator/">Free SKILL.md generator</a>
+  <a class="btn ghost" href="/claude-code-subagent-generator/">Free subagent generator</a>
+</section>
+
+<section class="card wide faq">
+  <h2>How Claude Code permission rules work</h2>
+  <h3>In which order are rules checked?</h3>
+  <p>Deny first, then ask, then allow. The first match in that order wins, and a more specific rule does not jump the queue. That is why an <code>allow</code> saved by "Yes, and don't ask again" cannot beat an <code>ask</code> or <code>deny</code> that matches the same command.</p>
+  <h3>How do I write a Bash rule?</h3>
+  <table>
+    <tr><th>Rule</th><th>Matches</th><th>Does not match</th></tr>
+    <tr><td><code>Bash(npm run build)</code></td><td><code>npm run build</code></td><td><code>npm run build --watch</code></td></tr>
+    <tr><td><code>Bash(npm run *)</code></td><td><code>npm run build</code>, <code>npm run test --watch</code>, <code>npm run</code></td><td><code>npm install</code></td></tr>
+    <tr><td><code>Bash(ls *)</code></td><td><code>ls -la</code>, <code>ls</code></td><td><code>lsof</code></td></tr>
+    <tr><td><code>Bash(ls*)</code></td><td><code>ls -la</code>, <code>lsof</code></td><td></td></tr>
+  </table>
+  <p>Put the <code>*</code> after the subcommand: <code>Bash(git log *)</code> allows only <code>git log</code>, while <code>Bash(git *)</code> allows every git command. <code>Bash(ls:*)</code> is an older spelling of <code>Bash(ls *)</code> and only works at the end of a rule. Claude Code splits compound commands, so <code>Bash(safe-cmd *)</code> does not approve <code>safe-cmd &amp;&amp; other-cmd</code>.</p>
+  <h3>How do file paths work in Read and Edit rules?</h3>
+  <table>
+    <tr><th>Pattern</th><th>Anchors at</th><th>Example</th></tr>
+    <tr><td><code>//path</code></td><td>the filesystem root (a real absolute path)</td><td><code>Read(//Users/alice/secrets/**)</code></td></tr>
+    <tr><td><code>~/path</code></td><td>your home folder</td><td><code>Read(~/.ssh/**)</code></td></tr>
+    <tr><td><code>/path</code></td><td>the settings file's own base: the project folder for project and local settings, <code>~/.claude</code> for user settings</td><td><code>Edit(/src/**/*.ts)</code></td></tr>
+    <tr><td><code>path</code> or <code>./path</code></td><td>the current directory</td><td><code>Read(*.env)</code></td></tr>
+  </table>
+  <p>Patterns follow gitignore syntax: <code>*</code> stays inside one path segment, <code>**</code> crosses folders. A bare file name matches at any depth, so <code>Read(.env)</code> and <code>Read(**/.env)</code> are the same rule. A <code>Read</code> deny rule also blocks Edit and Write on the same path.</p>
+  <h3>Which rules silently do nothing?</h3>
+  <ul>
+    <li><code>Write(path)</code>, <code>Grep(path)</code> and <code>Glob(path)</code>: file access is checked against <code>Edit(path)</code> and <code>Read(path)</code> only.</li>
+    <li><code>Read(/Users/alice/file)</code>: one leading slash is not an absolute path. Write <code>//Users/alice/file</code>.</li>
+    <li><code>"allow": ["mcp__*"]</code> or <code>"*"</code>: allow rules accept a wildcard only after a named server, as in <code>mcp__github__*</code>.</li>
+    <li><code>Bash(command:rm *)</code>: the command text cannot be matched as a parameter. Write <code>Bash(rm *)</code>.</li>
+    <li>A <code>.claudeignore</code> file: it has no effect. Move its entries into <code>Read</code> deny rules.</li>
+    <li><code>"defaultMode": "auto"</code> or <code>"bypassPermissions"</code> inside a project file: these two only take effect from user or managed settings.</li>
+  </ul>
+  <h3>Are deny rules a security boundary?</h3>
+  <p>For Bash, no. They stop the form of a command the agent usually writes, not every way of reaching the same program. For hard limits on files and network use the sandbox; to inspect each command with your own logic use a PreToolUse hook.</p>
+  <h3>Where do these facts come from?</h3>
+  <p>From the official Claude Code documentation on settings and permissions, read on 18 December 2026. Claude Code changes often: if the checker and the documentation disagree, the documentation is right. The generated JSON is built and parsed in this page; it has not been run through every Claude Code version.</p>
+  <h3>Is anything I type sent anywhere?</h3>
+  <p>No. This page is a single static file with no analytics, no cookies and no network requests after it loads. Your answers are kept only in your own browser (local storage). Press Reset to clear them.</p>
+</section>
+</main>
+
+<footer>
+  Made by Machine Bout. An independent tool, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic.
+  More free resources: <a href="https://machinebout.github.io/">machinebout.github.io</a>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var ALLOW = {
+    "npm": ["Bash(npm run *)", "Bash(npm test *)"],
+    "pnpm": ["Bash(pnpm run *)", "Bash(pnpm test *)"],
+    "yarn": ["Bash(yarn run *)", "Bash(yarn test *)"],
+    "bun": ["Bash(bun run *)", "Bash(bun test *)"],
+    "TypeScript": ["Bash(npx tsc --noEmit *)"],
+    "Python": ["Bash(pytest *)", "Bash(python -m pytest *)", "Bash(ruff check *)", "Bash(ruff format *)"],
+    "Go": ["Bash(go test *)", "Bash(go build *)", "Bash(go vet *)"],
+    "Rust": ["Bash(cargo test *)", "Bash(cargo build *)", "Bash(cargo check *)", "Bash(cargo clippy *)", "Bash(cargo fmt *)"],
+    "Make": ["Bash(make test)", "Bash(make lint)", "Bash(make build)"],
+    "Git commits": ["Bash(git add *)", "Bash(git commit *)", "Bash(git switch *)"],
+    "GitHub CLI (read)": ["Bash(gh pr view *)", "Bash(gh pr list *)", "Bash(gh pr diff *)", "Bash(gh issue view *)", "Bash(gh issue list *)"],
+    "Docker Compose": ["Bash(docker compose ps *)", "Bash(docker compose logs *)", "Bash(docker compose up *)"]
+  };
+  var RISKY = [
+    {id: "push", label: "git push", def: "ask", rules: ["Bash(git push *)"]},
+    {id: "force", label: "git push --force", def: "deny", rules: ["Bash(git push --force*)", "Bash(git push -f *)", "Bash(git push * --force*)", "Bash(git push * -f)"]},
+    {id: "reset", label: "git reset --hard, git clean", def: "ask", rules: ["Bash(git reset --hard *)", "Bash(git clean *)"]},
+    {id: "rm", label: "rm", def: "ask", rules: ["Bash(rm *)"]},
+    {id: "net", label: "curl, wget", def: "", rules: ["Bash(curl *)", "Bash(wget *)"]},
+    {id: "sudo", label: "sudo", def: "deny", rules: ["Bash(sudo *)"]},
+    {id: "publish", label: "npm publish and similar", def: "ask", rules: ["Bash(npm publish *)", "Bash(pnpm publish *)", "Bash(yarn publish *)", "Bash(cargo publish *)"]},
+    {id: "infra", label: "terraform apply, kubectl delete", def: "", rules: ["Bash(terraform apply *)", "Bash(terraform destroy *)", "Bash(kubectl delete *)"]}
+  ];
+  var FILES = {project: ".claude/settings.json", local: ".claude/settings.local.json", user: "~/.claude/settings.json"};
+  var KEY = "mb-perm-v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var picked = {};
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+  function list(v) { return v.split(/[,\n]/).map(function (s) { return s.trim(); }).filter(Boolean); }
+  function add(arr, r) { if (arr.indexOf(r) < 0) arr.push(r); }
+
+  // ----- checker: one rule -> list of {lvl, msg}
+  function check(rule, kind, scope) {
+    var o = [], m = /^([A-Za-z_*][\w*.-]*)(?:\((.*)\))?$/.exec(rule), tool, spec;
+    if (!m || (rule.indexOf("(") >= 0 && rule.slice(-1) !== ")")) {
+      return [{lvl: "bad", msg: "Malformed. A rule is <code>Tool</code> or <code>Tool(specifier)</code> and must end at the closing bracket."}];
+    }
+    tool = m[1]; spec = m[2];
+    if (spec === "") o.push({lvl: "bad", msg: "Empty brackets. Write the bare tool name to match every use of the tool."});
+    if (/^mcp__/.test(tool)) {
+      if (spec !== undefined) o.push({lvl: "bad", msg: "Claude Code skips any <code>mcp__</code> rule that has brackets when it loads a settings file."});
+      if (kind === "allow" && /\*/.test(tool) && !/^mcp__[^*_](?:[^*]*?)__/.test(tool)) o.push({lvl: "bad", msg: "Skipped as an allow rule: a wildcard is accepted only after a named server, as in <code>mcp__github__*</code>."});
+      return o;
+    }
+    if (/\*/.test(tool)) {
+      if (kind === "allow") o.push({lvl: "bad", msg: "Skipped: allow rules do not accept a wildcard in the tool name (except after <code>mcp__server__</code>)."});
+      return o;
+    }
+    if (spec === undefined) {
+      if (kind === "allow" && tool === "Bash") o.push({lvl: "warn", msg: "Allows every shell command without asking."});
+      if (kind === "deny") o.push({lvl: "ok", msg: "Removes the " + esc(tool) + " tool from the agent's context entirely."});
+      return o;
+    }
+    if (tool === "Write" || tool === "NotebookEdit" || tool === "MultiEdit") {
+      if (spec !== "*") o.push({lvl: "bad", msg: "Does nothing: paths are not matched for " + tool + ". Use <code>Edit(" + esc(spec) + ")</code>."});
+    } else if (tool === "Grep" || tool === "Glob") {
+      if (spec !== "*") o.push({lvl: "bad", msg: "Does nothing: paths are not matched for " + tool + ". Use <code>Read(" + esc(spec) + ")</code>."});
+    } else if (tool === "Bash" || tool === "PowerShell") {
+      if (/^command\s*:/.test(spec)) o.push({lvl: "bad", msg: "Ignored: the command text cannot be matched as a parameter. Write <code>" + tool + "(" + esc(spec.replace(/^command\s*:\s*/, "")) + ")</code>."});
+      var body = spec.replace(/:\*$/, " *");
+      if (/:\*/.test(body)) return o.concat([{lvl: "bad", msg: "<code>:*</code> only works at the very end of a rule. Here the colon is read as a literal character."}]);
+      var first = body.indexOf("*"), words = body.slice(0, first < 0 ? body.length : first).trim().split(/\s+/).filter(Boolean);
+      if (kind === "allow" && first >= 0) {
+        if (words.length === 0) o.push({lvl: "warn", msg: "The wildcard stands in for the program, so any program matches."});
+        else if (words.length === 1 && /\*\s*\S/.test(body)) o.push({lvl: "warn", msg: "Wildcard before the subcommand: this matches every <code>" + esc(words[0]) + "</code> subcommand and any option before it. Put the <code>*</code> after the subcommand."});
+        else if (words.length === 1 && /^(git|npm|pnpm|yarn|bun|docker|kubectl|gh|cargo|go|pip|python|python3|node|make|terraform|aws|gcloud|az)$/.test(words[0])) o.push({lvl: "warn", msg: "Allows every <code>" + esc(words[0]) + "</code> command. Name the subcommand, for example <code>Bash(" + esc(words[0]) + " " + (words[0] === "git" ? "commit" : "test") + " *)</code>."});
+        if (/^(npx|bunx|pnpm dlx|docker exec|docker run|direnv exec|devbox run|mise exec|sh -c|bash -c|env)$/.test(words.join(" "))) o.push({lvl: "warn", msg: "This runner executes whatever follows it, so the rule approves any command. Include the inner command, for example <code>Bash(devbox run npm test)</code>."});
+      }
+      if (first >= 0 && body.length > 1 && body.slice(-1) === "*" && body.slice(-2, -1) !== " " && /^[\w.-]+\*$/.test(body)) o.push({lvl: "warn", msg: "No space before <code>*</code>, so this also matches longer program names (<code>ls*</code> matches <code>lsof</code>). Write <code>" + tool + "(" + esc(body.slice(0, -1)) + " *)</code> unless you mean that."});
+      if (kind === "allow" && /^(curl|wget)\s+\S*(https?:|\/\/)/.test(body)) o.push({lvl: "warn", msg: "URL patterns in a Bash rule are fragile (options before the URL, another protocol or a redirect all get past). Prefer <code>WebFetch(domain:...)</code>."});
+    } else if (tool === "Read" || tool === "Edit") {
+      if (/^(file_path|path)\s*:/.test(spec)) o.push({lvl: "bad", msg: "Ignored: write the path itself, as in <code>" + tool + "(./path)</code>."});
+      else if (/^\/(Users|home|root|etc|var|tmp|opt|usr|mnt|private|[a-zA-Z]\/)/.test(spec) && !/^\/\//.test(spec)) o.push({lvl: "bad", msg: "One leading slash is not an absolute path: it anchors at " + (scope === "user" ? "<code>~/.claude</code>" : "the project folder") + ". Write <code>" + tool + "(/" + esc(spec) + ")</code>."});
+      else if (/^[A-Za-z]:[\\\/]/.test(spec)) o.push({lvl: "bad", msg: "Windows paths are matched in POSIX form. Write <code>" + tool + "(//" + esc(spec.charAt(0).toLowerCase() + "/" + spec.slice(3).replace(/\\/g, "/")) + ")</code>."});
+      else if (/^\/[^\/]/.test(spec) && scope === "user") o.push({lvl: "warn", msg: "In user settings a single leading slash anchors at <code>~/.claude</code>, not at your projects. Use <code>**/" + esc(spec.slice(1)) + "</code>, <code>~/...</code> or <code>//...</code>."});
+      else if (kind === "allow" && /^[^\/.~*][^\/]*\/\*\*$/.test(spec)) o.push({lvl: "ok", msg: "As an allow rule this matches only <code>" + esc(spec.slice(0, -3)) + "</code> in the current directory. For any depth write <code>**/" + esc(spec) + "</code>."});
+      if (tool === "Read" && kind === "allow" && spec === "*") o.push({lvl: "ok", msg: "Adds nothing: reads inside the working directory are already allowed."});
+    } else if (tool === "WebFetch") {
+      if (/^url\s*:/.test(spec)) o.push({lvl: "bad", msg: "Ignored: use <code>WebFetch(domain:host)</code>."});
+      else if (!/^domain\s*:/.test(spec)) o.push({lvl: "bad", msg: "WebFetch rules need the <code>domain:</code> prefix, as in <code>WebFetch(domain:example.com)</code>."});
+      else {
+        var d = spec.replace(/^domain\s*:\s*/, "");
+        if (/[\/:]/.test(d)) o.push({lvl: "bad", msg: "Only the host name is matched. Remove the protocol and path: <code>WebFetch(domain:" + esc(d.replace(/^[a-z]+:\/\//, "").split("/")[0]) + ")</code>."});
+        else if (/^\*\./.test(d)) o.push({lvl: "ok", msg: "Matches subdomains at any depth but not <code>" + esc(d.slice(2)) + "</code> itself. Add a second rule for the bare domain if you need it."});
+      }
+    }
+    return o;
+  }
+
+  function build() {
+    var scope = $("scope").value, allow = [], ask = [], deny = [], notes = [], k;
+    for (k in ALLOW) if (picked[k]) ALLOW[k].forEach(function (r) { add(allow, r); });
+    if ($("d_env").checked) {
+      if ($("d_envkeep").checked) ["Read(**/.env)", "Read(**/.env.local)", "Read(**/.env.production)"].forEach(function (r) { add(deny, r); });
+      else ["Read(**/.env)", "Read(**/.env.*)"].forEach(function (r) { add(deny, r); });
+    }
+    if ($("d_secrets").checked) add(deny, "Read(**/secrets/**)");
+    if ($("d_home").checked) ["Read(~/.ssh/**)", "Read(~/.aws/**)", "Read(~/.config/gcloud/**)", "Read(~/.npmrc)"].forEach(function (r) { add(deny, r); });
+    list($("protect").value).forEach(function (p) {
+      var dir = /[\/\\]$/.test(p), clean = p.replace(/\\/g, "/").replace(/^\.?\/+/, "").replace(/\/+$/, "");
+      if (!clean) return;
+      add(deny, "Edit(" + (scope === "user" ? "**/" : "/") + clean + (dir ? "/**" : "") + ")");
+    });
+    RISKY.forEach(function (r) {
+      var v = $("r_" + r.id).value;
+      if (v) r.rules.forEach(function (x) { add(v === "ask" ? ask : deny, x); });
+    });
+    list($("domains").value).forEach(function (d) {
+      add(allow, "WebFetch(domain:" + d.replace(/^[a-z]+:\/\//i, "").split("/")[0].toLowerCase() + ")");
+    });
+    list($("mcp").value).forEach(function (s) {
+      add(allow, "mcp__" + s.replace(/^mcp__/, "").replace(/__\*$/, "").replace(/[^A-Za-z0-9_-]/g, "_") + "__*");
+    });
+    var raw = $("custom").value, pasted = null;
+    if (/^\s*\{/.test(raw)) {
+      try { pasted = JSON.parse(raw); } catch (e) { notes.push({lvl: "bad", rule: "pasted JSON", msg: "Not valid JSON (" + esc(e.message) + "). Settings files allow no comments and no trailing commas."}); raw = ""; }
+      if (pasted) {
+        raw = "";
+        var pp = pasted.permissions || pasted;
+        [["allow", allow], ["ask", ask], ["deny", deny]].forEach(function (p) {
+          if (Array.isArray(pp[p[0]])) pp[p[0]].forEach(function (r) { if (typeof r === "string" && r) add(p[1], r); });
+        });
+      }
+    }
+    raw.split("\n").forEach(function (line) {
+      var t = line.trim().replace(/^["'\s]+|["',\s]+$/g, ""), m;
+      if (!t) return;
+      m = /^(allow|ask|deny)["']?\s*[: ]\s*["']?(.+?)["']?$/i.exec(t);
+      if (!m) { notes.push({lvl: "bad", rule: t, msg: "Start the line with <code>allow</code>, <code>ask</code> or <code>deny</code>."}); return; }
+      add({allow: allow, ask: ask, deny: deny}[m[1].toLowerCase()], m[2]);
+    });
+
+    [["deny", deny], ["ask", ask], ["allow", allow]].forEach(function (p) {
+      p[1].forEach(function (r) {
+        check(r, p[0], scope).forEach(function (n) { notes.push({lvl: n.lvl, rule: p[0] + " " + r, msg: n.msg}); });
+      });
+    });
+    allow.forEach(function (r) {
+      if (deny.indexOf(r) >= 0) notes.push({lvl: "warn", rule: r, msg: "Is in both allow and deny. Deny is checked first, so the allow never applies."});
+      else if (ask.indexOf(r) >= 0) notes.push({lvl: "warn", rule: r, msg: "Is in both allow and ask. Ask is checked first, so it will always prompt."});
+    });
+    var mode = $("mode").value;
+    if ((mode === "auto" || mode === "bypassPermissions") && scope !== "user") notes.push({lvl: "bad", rule: '"defaultMode": "' + mode + '"', msg: "Does not take effect from a project or local file. Set it in <code>~/.claude/settings.json</code>, or start one session with <code>--permission-mode</code>."});
+    if (mode === "bypassPermissions") notes.push({lvl: "warn", rule: '"defaultMode": "bypassPermissions"', msg: "Skips permission prompts, including for writes to <code>.git</code> and <code>.claude</code>. Only for isolated environments such as containers or VMs."});
+    if (ask.concat(deny).some(function (r) { return /^Bash\(/.test(r); })) notes.push({lvl: "ok", rule: "Bash rules in ask and deny", msg: "Match a command as the agent usually writes it. The same program called by full path or inside <code>sh -c</code> is not matched, so treat them as guard rails, not as a security boundary."});
+    if (scope === "project" && allow.length) notes.push({lvl: "ok", rule: "allow rules in a committed file", msg: "Apply for a teammate only after they trust the folder. Deny and ask rules apply right away."});
+
+    var perms = {}, json = {"$schema": "https://json.schemastore.org/claude-code-settings.json", permissions: perms};
+    if (mode) perms.defaultMode = mode;
+    if (allow.length) perms.allow = allow;
+    if (ask.length) perms.ask = ask;
+    if (deny.length) perms.deny = deny;
+    var text = JSON.stringify(json, null, 2) + "\n";
+    JSON.parse(text);
+    $("out").value = text;
+    $("fname").textContent = FILES[scope];
+    $("stat").textContent = allow.length + " allow, " + ask.length + " ask, " + deny.length + " deny";
+    var order = {bad: 0, warn: 1, ok: 2}, label = {bad: "FIX", warn: "CHECK", ok: "NOTE"};
+    notes.sort(function (a, b) { return order[a.lvl] - order[b.lvl]; });
+    $("notes").innerHTML = notes.length ? notes.map(function (n) {
+      return '<li class="' + n.lvl + '"><em>' + label[n.lvl] + "</em><b>" + esc(n.rule) + "</b><br>" + n.msg + "</li>";
+    }).join("") : '<li class="ok"><em>OK</em>No problems found in these rules.</li>';
+    save();
+  }
+
+  function save() {
+    var s = {picked: picked, risky: {}};
+    ["scope", "protect", "domains", "mcp", "mode", "custom"].forEach(function (id) { s[id] = $(id).value; });
+    ["d_env", "d_envkeep", "d_secrets", "d_home"].forEach(function (id) { s[id] = $(id).checked; });
+    RISKY.forEach(function (r) { s.risky[r.id] = $("r_" + r.id).value; });
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function load() {
+    var s; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
+    if (!s) return;
+    picked = s.picked || {};
+    ["scope", "protect", "domains", "mcp", "mode", "custom"].forEach(function (id) { if (typeof s[id] === "string") $(id).value = s[id]; });
+    ["d_env", "d_envkeep", "d_secrets", "d_home"].forEach(function (id) { if (typeof s[id] === "boolean") $(id).checked = s[id]; });
+    RISKY.forEach(function (r) { if (s.risky && typeof s.risky[r.id] === "string") $("r_" + r.id).value = s.risky[r.id]; });
+  }
+
+  // ----- UI
+  Object.keys(ALLOW).forEach(function (k) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = k; b.setAttribute("data-v", k); b.setAttribute("aria-pressed", "false");
+    b.title = ALLOW[k].join("\n");
+    b.addEventListener("click", function () { picked[k] = !picked[k]; b.setAttribute("aria-pressed", picked[k] ? "true" : "false"); build(); });
+    $("allow").appendChild(b);
+  });
+  RISKY.forEach(function (r) {
+    var d = document.createElement("div");
+    d.className = "row";
+    d.innerHTML = "<span><code>" + esc(r.label) + '</code></span><select id="r_' + r.id + '" aria-label="' + esc(r.label) + '"><option value="">no rule</option><option value="ask">always ask</option><option value="deny">refuse</option></select>';
+    $("risky").appendChild(d);
+    $("r_" + r.id).value = r.def;
+  });
+  load();
+  Array.prototype.forEach.call(document.querySelectorAll("#allow button"), function (b) {
+    b.setAttribute("aria-pressed", picked[b.getAttribute("data-v")] ? "true" : "false");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#form input, #form select, #form textarea"), function (el) {
+    el.addEventListener("input", build); el.addEventListener("change", build);
+  });
+  $("copy").addEventListener("click", function () {
+    var t = $("out").value, done = function () { $("copy").textContent = "Copied"; setTimeout(function () { $("copy").textContent = "Copy"; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { $("out").select(); document.execCommand("copy"); done(); });
+    else { $("out").select(); document.execCommand("copy"); done(); }
+  });
+  $("dl").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([$("out").value], {type: "application/json"}));
+    a.download = $("scope").value === "local" ? "settings.local.json" : "settings.json";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  $("reset").addEventListener("click", function () {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    location.reload();
+  });
+  window.__check = check;
+  build();
+})();
+</script>
+</body>
+</html>
