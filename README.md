@@ -11,6 +11,10 @@ build step and no tracking. Nothing you type leaves the page.
 | Permissions Builder | The `allow`, `ask` and `deny` rules of `settings.json`, and a check for rules that silently do nothing | [Open](https://machinebout.github.io/claude-code-permissions/) |
 | CLAUDE.md Generator | A clean `CLAUDE.md` or `AGENTS.md` for your stack | [Open](https://machinebout.github.io/claude-md-generator/) |
 
+Not sure which one you need? Read
+[skills vs subagents vs hooks](https://machinebout.github.io/claude-code-skills-vs-subagents-vs-hooks/): one
+table and one rule for choosing.
+
 ## Run them offline
 
 Download this repository and open any `index.html` in a browser. That is all. The tools work from disk; only
