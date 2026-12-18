@@ -18,8 +18,8 @@ table and one rule for choosing.
 
 ## The same checks from the command line
 
-[claude-setup-lint](https://github.com/machinebout/claude-setup-lint) checks the `.mcp.json`, the subagent files and the skill files of a
-whole project in one command, with an exit code for CI. It is built from the same rule set as the .mcp.json checker here.
+[claude-setup-lint](https://github.com/machinebout/claude-setup-lint) checks the `.mcp.json`, the permission rules, the subagent files and the skill
+files of a whole project in one command, with an exit code for CI. Its .mcp.json and permission rules are built from the same code as the checkers here.
 
 ## Run them offline
 
