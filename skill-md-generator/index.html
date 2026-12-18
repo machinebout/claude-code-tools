@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKILL.md Generator for Claude Code: frontmatter builder and checker (free)</title>
+<meta name="description" content="Free SKILL.md generator for Claude Code skills. Fill in a form, get valid YAML frontmatter with correct quoting, the right folder path, and a checker for the mistakes that make a skill fail quietly. Runs in your browser.">
+<link rel="canonical" href="https://machinebout.github.io/skill-md-generator/">
+<meta property="og:title" content="SKILL.md Generator and checker for Claude Code skills (free)">
+<meta property="og:description" content="Build a Claude Code skill file with valid frontmatter and catch the mistakes that fail quietly. Nothing is uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://machinebout.github.io/skill-md-generator/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>SKILL.md</span> Generator for Claude Code</h1>
+  <p class="lead">Build a Claude Code skill file: valid YAML frontmatter with the quoting done for you, the folder path it belongs in, and a checker for the mistakes that make a skill fail quietly. Free, no sign-up, and nothing you type leaves this page.</p>
+</header>
+
+<main>
+<section class="card" id="form">
+  <h2>1. Name and place</h2>
+  <div class="two">
+    <div>
+      <label for="name">Skill name (also the folder name and what you type after <code>/</code>)</label>
+      <input type="text" id="name" value="review-pr" spellcheck="false" autocomplete="off">
+    </div>
+    <div>
+      <label for="scope">Where it lives</label>
+      <select id="scope">
+        <option value="project">This project (shared through git)</option>
+        <option value="personal">Personal (all my projects)</option>
+        <option value="plugin">Inside a plugin</option>
+      </select>
+    </div>
+  </div>
+
+  <h2>2. When Claude should use it</h2>
+  <label for="description">Description: what the skill does and when to use it. Put the main use first.</label>
+  <textarea id="description">Review the current pull request for bugs, missing tests and unclear names. Use when asked to review a PR or a branch before merging.</textarea>
+  <label for="when">Extra trigger phrases or example requests (optional, <code>when_to_use</code>)</label>
+  <textarea id="when" style="min-height:48px"></textarea>
+  <div class="meta" id="count"></div>
+
+  <h2>3. Who can start it</h2>
+  <select id="who" aria-label="Who can start the skill">
+    <option value="both">Me with /name, and Claude on its own (default)</option>
+    <option value="me">Only me, by typing /name</option>
+    <option value="claude">Only Claude, never shown in the / menu</option>
+  </select>
+
+  <h2>4. Arguments (optional)</h2>
+  <div class="two">
+    <div>
+      <label for="hint">Hint shown in autocomplete, for example <code>[issue-number]</code></label>
+      <input type="text" id="hint" value="[pr-number]" spellcheck="false">
+    </div>
+    <div>
+      <label for="args">Named arguments, separated by spaces (used as <code>$name</code>)</label>
+      <input type="text" id="args" value="" spellcheck="false">
+    </div>
+  </div>
+
+  <h2>5. Tools and behaviour (optional)</h2>
+  <label for="allowed">Tools allowed without asking while the skill runs, one per line</label>
+  <textarea id="allowed" class="mono" spellcheck="false">Read
+Grep
+Bash(gh pr diff *)</textarea>
+  <label for="disallowed">Tools refused while the skill is active, one per line</label>
+  <textarea id="disallowed" class="mono" spellcheck="false" style="min-height:44px"></textarea>
+  <label for="paths">Only activate for these files (glob patterns, one per line)</label>
+  <textarea id="paths" class="mono" spellcheck="false" style="min-height:44px"></textarea>
+  <div class="two">
+    <div>
+      <label for="model">Model (a <code>/model</code> value or <code>inherit</code>)</label>
+      <input type="text" id="model" value="" spellcheck="false">
+    </div>
+    <div>
+      <label for="effort">Effort</label>
+      <select id="effort"><option value="">not set</option><option>low</option><option>medium</option><option>high</option><option>xhigh</option><option>max</option></select>
+    </div>
+  </div>
+  <div class="two">
+    <div>
+      <label for="context">Run in</label>
+      <select id="context"><option value="">the main conversation</option><option value="fork">a forked subagent (context: fork)</option></select>
+    </div>
+    <div>
+      <label for="agent">Subagent type (only with fork)</label>
+      <input type="text" id="agent" value="" spellcheck="false" placeholder="general-purpose">
+    </div>
+  </div>
+  <label for="shell">Shell for <code>!`command`</code> lines</label>
+  <select id="shell"><option value="">default</option><option>bash</option><option>powershell</option></select>
+  <div class="checks">
+    <label><input type="checkbox" id="portable"> I also want to upload this skill to claude.ai or use it through the API</label>
+  </div>
+
+  <h2>6. Instructions</h2>
+  <label for="tpl">Start from</label>
+  <select id="tpl">
+    <option value="task">A task with steps</option>
+    <option value="ref">Reference knowledge</option>
+    <option value="keep">Keep what I wrote</option>
+  </select>
+  <label for="body">What Claude should do (Markdown)</label>
+  <textarea id="body" class="mono" spellcheck="false" style="min-height:230px"></textarea>
+</section>
+
+<section class="card out">
+  <div class="bar">
+    <span class="name" id="path">.claude/skills/review-pr/SKILL.md</span>
+    <button class="btn" id="copy" type="button">Copy</button>
+    <button class="btn ghost" id="dl" type="button">Download</button>
+  </div>
+  <textarea id="out" readonly spellcheck="false" aria-label="Generated SKILL.md"></textarea>
+  <div class="meta" id="stat"></div>
+  <h2 style="margin-top:18px">Check</h2>
+  <ul class="notes" id="notes"></ul>
+</section>
+
+<section class="card wide cta">
+  <h3>A skill tells Claude what to do. Hooks make sure.</h3>
+  <p>A skill is advice that Claude reads. A hook is a script that runs every time, whatever the model decides. The <b>Claude Code Starter Kit</b> has both: ready skills and subagents, two PreToolUse hooks (one guards shell commands, one protects files) tested on 45 inputs, and a settings example. 19 plain-text files. Pay what you want, from $2.</p>
+  <a class="btn" href="https://machinebout.gumroad.com/l/claude-code-starter-kit" rel="noopener">Get the Starter Kit</a>
+  <a class="btn ghost" href="https://github.com/machinebout/claude-code-starter" rel="noopener">Free sample on GitHub</a>
+  <a class="btn ghost" href="/claude-code-subagent-generator/">Free subagent generator</a>
+  <a class="btn ghost" href="/claude-code-hooks/">Free hooks generator</a>
+  <a class="btn ghost" href="/claude-code-permissions/">Free permissions builder</a>
+  <a class="btn ghost" href="/claude-md-generator/">Free CLAUDE.md generator</a>
+</section>
+
+<section class="card wide faq">
+  <h2>How a Claude Code skill file works</h2>
+
+  <h3>Where does SKILL.md go?</h3>
+  <table>
+    <tr><th>Kind</th><th>Path</th></tr>
+    <tr><td>Project</td><td><code>.claude/skills/&lt;skill-name&gt;/SKILL.md</code></td></tr>
+    <tr><td>Personal</td><td><code>~/.claude/skills/&lt;skill-name&gt;/SKILL.md</code></td></tr>
+    <tr><td>Plugin</td><td><code>&lt;plugin&gt;/skills/&lt;skill-name&gt;/SKILL.md</code></td></tr>
+  </table>
+  <p>Each skill is a folder with a <code>SKILL.md</code> inside. The folder name is the default skill name, and for a personal or project skill the folder name starts the skill even when <code>name</code> says something else. This generator keeps the two identical.</p>
+
+  <h3>Which frontmatter fields are required?</h3>
+  <p>None. Every field is optional and only <code>description</code> is recommended. Without a description, Claude Code uses the first non-empty line of the Markdown body. Field names must match exactly: a misspelt field is ignored without an error, which is why a skill can look fine and still not behave.</p>
+
+  <h3>How long can the description be?</h3>
+  <p><code>description</code> and <code>when_to_use</code> are joined in the skill listing and cut off at 1,536 characters together. Put the main use case first. The counter under the form shows the combined length.</p>
+
+  <h3>Who can start a skill?</h3>
+  <table>
+    <tr><th>Frontmatter</th><th>You type /name</th><th>Claude starts it</th></tr>
+    <tr><td>(nothing set)</td><td>yes</td><td>yes</td></tr>
+    <tr><td><code>disable-model-invocation: true</code></td><td>yes</td><td>no, and the description is not loaded into context</td></tr>
+    <tr><td><code>user-invocable: false</code></td><td>no, hidden from the / menu</td><td>yes</td></tr>
+  </table>
+
+  <h3>Why does the generator put quotes around some values?</h3>
+  <p>The frontmatter is YAML. A bare <code>argument-hint: [issue-number]</code> is a YAML list, not text, and a description containing a colon followed by a space can break the whole block. The generator writes those values in double quotes and escapes quotes and backslashes inside them.</p>
+
+  <h3>What can I use inside the instructions?</h3>
+  <table>
+    <tr><th>Placeholder</th><th>Becomes</th></tr>
+    <tr><td><code>$ARGUMENTS</code></td><td>everything typed after the skill name</td></tr>
+    <tr><td><code>$ARGUMENTS[0]</code> or <code>$0</code></td><td>the first argument (counting starts at 0)</td></tr>
+    <tr><td><code>$name</code></td><td>a named argument declared in <code>arguments</code></td></tr>
+    <tr><td><code>${CLAUDE_SKILL_DIR}</code></td><td>the folder that holds this SKILL.md</td></tr>
+    <tr><td><code>${CLAUDE_SESSION_ID}</code></td><td>the current session ID</td></tr>
+    <tr><td><code>${CLAUDE_PROJECT_DIR}</code></td><td>usually the folder the session started in</td></tr>
+  </table>
+  <p>If arguments are passed and no placeholder takes them, Claude Code adds <code>ARGUMENTS: &lt;value&gt;</code> at the end. A real dollar amount needs a backslash: <code>\$1.00</code>.</p>
+
+  <h3>What does <code>!`command`</code> do?</h3>
+  <p>It runs a shell command before the skill text is sent to Claude and puts the output in its place, for example <code>- PR diff: !`gh pr diff`</code>. The inline form only works when the <code>!</code> is at the start of a line or right after a space. If the command fails, the whole skill call stops.</p>
+
+  <h3>How long should SKILL.md be?</h3>
+  <p>Under 500 lines. Once a skill loads it stays in context for the following turns, so every line costs tokens again and again. Move long reference material into separate files in the same folder (<code>reference.md</code>, <code>examples.md</code>, <code>scripts/</code>) and mention them in SKILL.md so Claude knows when to open them.</p>
+
+  <h3>What changes if I upload the skill to claude.ai or the API?</h3>
+  <p>Only <code>name</code>, <code>description</code>, <code>license</code>, <code>compatibility</code>, <code>metadata</code> and <code>allowed-tools</code> are accepted there. Any other key is a hard error. Tick the upload box in the form and the checker lists the keys you would have to remove.</p>
+
+  <p class="meta">Facts on this page come from the Claude Code skills documentation at code.claude.com/docs, read on 18 December 2026. The generated YAML is tested by parsing it back on 400 random inputs; the file was not run inside a Claude Code session. If Claude Code changes the format, check the documentation.</p>
+</section>
+</main>
+
+<footer>
+  Made by Machine Bout. An independent tool, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic.
+  More free resources: <a href="https://machinebout.github.io/">machinebout.github.io</a>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var CAP = 1536, MAXLINES = 500;
+  var UPLOAD_OK = {"name": 1, "description": 1, "license": 1, "compatibility": 1, "metadata": 1, "allowed-tools": 1};
+  var TPL = {
+    task: "# Review a pull request\n\nReview pull request $ARGUMENTS.\n\n## Steps\n\n1. Read the diff and the files it touches.\n2. Look for bugs, missing tests and unclear names.\n3. Check that the change does what the PR description says.\n\n## Output\n\nA short list, most serious finding first. For each finding give the file, the line and one sentence on why it matters. If nothing is wrong, say so in one line.\n\n## Rules\n\n- Do not change any file.\n- Do not comment on formatting that a linter would catch.\n",
+    ref: "# Project conventions\n\nUse these conventions whenever you write or review code in this project.\n\n## Naming\n\n- Describe what goes here.\n\n## Errors\n\n- Describe what goes here.\n\n## More detail\n\n- For the full API notes, read reference.md in this folder.\n"
+  };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function lines(s) { return String(s || "").split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x; }); }
+  function oneLine(s) { return String(s || "").replace(/[\r\n\t]+/g, " ").replace(/ {2,}/g, " ").trim(); }
+  // YAML double-quoted scalar: escape backslash and double quote; other control characters are removed.
+  function ctl(c) { return c < 32 || c === 127 || c === 133 || c === 8232 || c === 8233; }
+  function hidden(c) { return c < 32 || (c >= 127 && c <= 160) || (c >= 8203 && c <= 8207) || (c >= 8234 && c <= 8238) || (c >= 8288 && c <= 8297) || c === 65279 || (c >= 57344 && c <= 63743); }
+  function any(s, f) { for (var i = 0; i < s.length; i++) { if (f(s.charCodeAt(i))) return true; } return false; }
+  // YAML double-quoted scalar: escape backslash and double quote; control characters become a space.
+  function q(s) { var o = '', t = String(s); for (var i = 0; i < t.length; i++) { o += ctl(t.charCodeAt(i)) ? ' ' : t.charAt(i); } return '"' + o.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; }
+  var KEYWORDS = /^(true|false|yes|no|on|off|null|y|n)$/i;
+  function plainOrQ(s) { return (/^[a-z][a-z0-9-]*$/.test(s) && !KEYWORDS.test(s)) ? s : q(s); }
+  function list(key, items) { return key + ":\n" + items.map(function (i) { return "  - " + q(i); }).join("\n") + "\n"; }
+
+  function read() {
+    return {name: $("name").value, scope: $("scope").value, description: $("description").value, when: $("when").value,
+      who: $("who").value, hint: $("hint").value, args: $("args").value, allowed: $("allowed").value,
+      disallowed: $("disallowed").value, paths: $("paths").value, model: $("model").value, effort: $("effort").value,
+      context: $("context").value, agent: $("agent").value, shell: $("shell").value, portable: $("portable").checked,
+      body: $("body").value};
+  }
+  function keysOf(s) {
+    var k = ["name"];
+    if (oneLine(s.description)) k.push("description");
+    if (oneLine(s.when)) k.push("when_to_use");
+    if (oneLine(s.hint)) k.push("argument-hint");
+    if (lines(s.args.replace(/\s+/g, "\n")).length) k.push("arguments");
+    if (s.who === "me") k.push("disable-model-invocation");
+    if (s.who === "claude") k.push("user-invocable");
+    if (lines(s.allowed).length) k.push("allowed-tools");
+    if (lines(s.disallowed).length) k.push("disallowed-tools");
+    if (oneLine(s.model)) k.push("model");
+    if (s.effort) k.push("effort");
+    if (s.context === "fork") k.push("context");
+    if (oneLine(s.agent)) k.push("agent");
+    if (lines(s.paths).length) k.push("paths");
+    if (s.shell) k.push("shell");
+    return k;
+  }
+  function gen(s) {
+    var name = oneLine(s.name), o = "---\n";
+    o += "name: " + plainOrQ(name) + "\n";
+    if (oneLine(s.description)) o += "description: " + q(oneLine(s.description)) + "\n";
+    if (oneLine(s.when)) o += "when_to_use: " + q(oneLine(s.when)) + "\n";
+    if (oneLine(s.hint)) o += "argument-hint: " + q(oneLine(s.hint)) + "\n";
+    var a = lines(s.args.replace(/\s+/g, "\n"));
+    if (a.length) o += list("arguments", a);
+    if (s.who === "me") o += "disable-model-invocation: true\n";
+    if (s.who === "claude") o += "user-invocable: false\n";
+    if (lines(s.allowed).length) o += list("allowed-tools", lines(s.allowed));
+    if (lines(s.disallowed).length) o += list("disallowed-tools", lines(s.disallowed));
+    if (oneLine(s.model)) o += "model: " + q(oneLine(s.model)) + "\n";
+    if (s.effort) o += "effort: " + s.effort + "\n";
+    if (s.context === "fork") o += "context: fork\n";
+    if (oneLine(s.agent)) o += "agent: " + q(oneLine(s.agent)) + "\n";
+    if (lines(s.paths).length) o += list("paths", lines(s.paths));
+    if (s.shell) o += "shell: " + s.shell + "\n";
+    o += "---\n\n" + String(s.body || "").replace(/\r\n/g, "\n").replace(/\s+$/, "") + "\n";
+    return o;
+  }
+  function pathOf(s) {
+    var n = oneLine(s.name) || "my-skill";
+    if (s.scope === "personal") return "~/.claude/skills/" + n + "/SKILL.md";
+    if (s.scope === "plugin") return "<plugin>/skills/" + n + "/SKILL.md";
+    return ".claude/skills/" + n + "/SKILL.md";
+  }
+  function check(s) {
+    var n = [], raw = String(s.name), name = oneLine(raw), body = String(s.body || "");
+    function add(level, code, text) { n.push({level: level, code: code, text: text}); }
+    if (!name) add("bad", "name-empty", "Give the skill a name. It is the folder name and what you type after /.");
+    if (/[<>]/.test(raw)) add("bad", "name-angle", "The name contains < or >. Claude Code refuses such a name: the / menu does not show it and typing it does not start the skill.");
+    if (any(raw, hidden)) add("bad", "name-hidden", "The name contains a hidden or special character (control character, no-break space, zero-width or direction mark). Claude Code refuses such a name.");
+    if (raw !== raw.trim() || / {2,}/.test(raw)) add("bad", "name-spaces", "The name starts or ends with a space, or has two spaces in a row. Claude Code refuses such a name.");
+    if (name && !/[<>]/.test(raw) && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) add("warn", "name-style", "Advice: use lowercase letters, numbers and single hyphens (for example review-pr). The name is also a folder name and something you type, so spaces, capitals and symbols get in the way.");
+    var d = oneLine(s.description), w = oneLine(s.when), total = d.length + w.length;
+    if (!d) add("warn", "desc-empty", "No description. Claude Code will use the first non-empty line of the instructions instead, and Claude decides from the description when to use the skill.");
+    if (total > CAP) add("warn", "desc-long", "Description plus trigger phrases are " + total + " characters. Together they are cut off at " + CAP + " characters in the skill listing, so the end will be missing.");
+    if (/[<>]/.test(d + w)) add("warn", "desc-angle", "The description contains < or >. In the skill listing they show as &lt; and &gt;.");
+    if (s.who === "me" && w) add("warn", "when-unused", "Trigger phrases have no effect here: with disable-model-invocation the description is not loaded into Claude's context.");
+    if (oneLine(s.agent) && s.context !== "fork") add("warn", "agent-nofork", "A subagent type is set but the skill does not run in a fork. The agent field only applies with context: fork.");
+    var named = lines(s.args.replace(/\s+/g, "\n"));
+    named.forEach(function (a) {
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(a)) add("warn", "arg-name", "Named argument \"" + a + "\" should be one plain word (letters, numbers, underscore) so that $" + a.replace(/[^A-Za-z0-9_]/g, "") + " can be found in the text.");
+      else if (body.indexOf("$" + a) < 0) add("warn", "arg-unused", "Named argument \"" + a + "\" is declared but $" + a + " does not appear in the instructions.");
+    });
+    var usesArgs = /\$ARGUMENTS|\$\d/.test(body) || named.some(function (a) { return body.indexOf("$" + a) >= 0; });
+    if (oneLine(s.hint) && !usesArgs) add("warn", "hint-unused", "There is an argument hint but no $ARGUMENTS, $0 or $name in the instructions. Claude Code will add the arguments at the end as \"ARGUMENTS: <value>\"; place them where you want them instead.");
+    if (/(^|[^\\$\w])\$\d+[.,]\d/.test(body)) add("warn", "dollar", "A dollar amount such as $5.00 is read as argument number 5. Write \\$5.00 for a real dollar sign.");
+    if (/\S!`[^`\n]+`/.test(body)) add("warn", "bang-inline", "A !`command` follows another character directly. The inline form only runs when the ! is at the start of a line or right after a space.");
+    if (/(^|\s)!`[^`\n]+`/.test(body) || /^```!/m.test(body)) add("ok", "bang-info", "This skill runs shell commands before Claude sees it. If one of them fails, the whole skill call stops.");
+    var total_lines = gen(s).split("\n").length - 1;
+    if (total_lines > MAXLINES) add("warn", "too-long", "The file is " + total_lines + " lines. Keep SKILL.md under " + MAXLINES + " lines and move reference material into separate files in the same folder.");
+    if (!body.trim()) add("warn", "body-empty", "There are no instructions yet. The frontmatter alone tells Claude when to use the skill, not what to do.");
+    if (s.portable) {
+      var extra = keysOf(s).filter(function (k) { return !UPLOAD_OK[k]; });
+      if (extra.length) add("bad", "upload-keys", "For claude.ai or the API, remove: " + extra.join(", ") + ". Only name, description, license, compatibility, metadata and allowed-tools are accepted there; any other key is a hard error.");
+      else add("ok", "upload-ok", "Only keys that claude.ai and the API accept are used.");
+    }
+    if (!n.some(function (x) { return x.level !== "ok"; })) add("ok", "clean", "No problems found by these checks.");
+    return n;
+  }
+  function build() {
+    var s = read();
+    $("out").value = gen(s);
+    $("path").textContent = pathOf(s);
+    var total = oneLine(s.description).length + oneLine(s.when).length;
+    $("count").textContent = "Description + trigger phrases: " + total + " of " + CAP + " characters shown in the skill listing.";
+    $("stat").textContent = (gen(s).split("\n").length - 1) + " lines (keep it under " + MAXLINES + ").";
+    var label = {bad: "ERROR", warn: "CHECK", ok: "OK"};
+    $("notes").innerHTML = check(s).map(function (x) { return '<li class="' + x.level + '"><em>' + label[x.level] + "</em>" + esc(x.text) + "</li>"; }).join("");
+  }
+  $("body").value = TPL.task;
+  $("tpl").addEventListener("change", function () {
+    var v = $("tpl").value;
+    if (TPL[v]) { $("body").value = TPL[v]; build(); }
+  });
+  $("body").addEventListener("input", function () { $("tpl").value = "keep"; });
+  Array.prototype.forEach.call(document.querySelectorAll("#form input, #form select, #form textarea"), function (el) {
+    el.addEventListener("input", build); el.addEventListener("change", build);
+  });
+  $("copy").addEventListener("click", function () {
+    var t = $("out").value, done = function () { $("copy").textContent = "Copied"; setTimeout(function () { $("copy").textContent = "Copy"; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { $("out").select(); document.execCommand("copy"); done(); });
+    else { $("out").select(); document.execCommand("copy"); done(); }
+  });
+  $("dl").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([$("out").value], {type: "text/markdown"}));
+    a.download = "SKILL.md";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  window.__skill = {gen: gen, check: check, path: pathOf, oneLine: oneLine};
+  build();
+})();
+</script>
+</body>
+</html>
