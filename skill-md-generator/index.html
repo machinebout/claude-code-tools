@@ -192,6 +192,12 @@ Bash(gh pr diff *)</textarea>
   </table>
   <p>Each skill is a folder with a <code>SKILL.md</code> inside. The folder name is the default skill name, and for a personal or project skill the folder name starts the skill even when <code>name</code> says something else. This generator keeps the two identical.</p>
 
+  <h3>What if two skills have the same name?</h3>
+  <p>Between the first two, personal wins over project: with <code>deploy</code> in both places, <code>/deploy</code> runs the personal one. A plugin skill never clashes, because it is called with the plugin's name in front, as <code>/plugin-name:skill-name</code>.</p>
+
+  <h3>Do I have to restart Claude Code after adding a skill?</h3>
+  <p>Usually not. Claude Code watches the personal and project skill folders and picks up a new, edited or removed skill within the current session. If a new skill does not appear, run <code>/reload-skills</code>.</p>
+
   <h3>Which frontmatter fields are required?</h3>
   <p>None. Every field is optional and only <code>description</code> is recommended. Without a description, Claude Code uses the first non-empty line of the Markdown body. Field names must match exactly: a misspelt field is ignored without an error, which is why a skill can look fine and still not behave.</p>
 
@@ -346,6 +352,7 @@ Bash(gh pr diff *)</textarea>
       if (extra.length) add("bad", "upload-keys", "For claude.ai or the API, remove: " + extra.join(", ") + ". Only name, description, license, compatibility, metadata and allowed-tools are accepted there; any other key is a hard error.");
       else add("ok", "upload-ok", "Only keys that claude.ai and the API accept are used.");
     }
+    if (s.scope === "plugin" && name) add("ok", "plugin-ns", "Inside a plugin the skill is called with the plugin's name in front: /plugin-name:" + name + ".");
     if (!n.some(function (x) { return x.level !== "ok"; })) add("ok", "clean", "No problems found by these checks.");
     return n;
   }
