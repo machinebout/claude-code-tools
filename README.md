@@ -16,6 +16,11 @@ Not sure which one you need? Read
 [skills vs subagents vs hooks](https://machinebout.github.io/claude-code-skills-vs-subagents-vs-hooks/): one
 table and one rule for choosing.
 
+## The same checks from the command line
+
+[claude-setup-lint](https://github.com/machinebout/claude-setup-lint) checks the `.mcp.json` and the subagent files of a whole
+project in one command, with an exit code for CI. It is built from the same rule set as the .mcp.json checker here.
+
 ## Run them offline
 
 Download this repository and open any `index.html` in a browser. That is all. The tools work from disk; only
